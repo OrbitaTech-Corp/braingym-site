@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=41" />
+  <link rel="stylesheet" href="/styles.css?v=50" />
 </head>
 <body>
   <header class="nav" data-nav>
@@ -69,10 +69,10 @@
           <g data-part="ribbon"><path d="M306 126 V58 L316 66 L326 58 V126 Z" fill="#1C5240"/></g>
           <g data-part="cover" clip-path="url(#om-cover)">
             <rect x="96" y="110" width="200" height="290" fill="#45D02E"/>
-            <path d="M96 110 H296 V132 C240 136 160 140 96 150 Z" fill="#6EE03C"/>
-            <rect x="114" y="122" width="62" height="9" rx="4.5" fill="#8EEA62" transform="rotate(-5 145 126)"/>
-            <path d="M96 400 V376 C160 368 240 368 296 372 V400 Z" fill="#2FB03A"/>
-            <rect x="286" y="110" width="10" height="290" fill="#2FA62A"/>
+            <path class="shade" d="M96 110 H296 V132 C240 136 160 140 96 150 Z" fill="#6EE03C"/>
+            <rect class="shade" x="114" y="122" width="62" height="9" rx="4.5" fill="#8EEA62" transform="rotate(-5 145 126)"/>
+            <path class="shade" d="M96 400 V376 C160 368 240 368 296 372 V400 Z" fill="#2FB03A"/>
+            <rect class="shade" x="286" y="110" width="10" height="290" fill="#2FA62A"/>
           </g>
           <g data-part="browL" fill="#17201B"><polygon points="141.6,201.0 177.5,205.5 178.5,192.5 142.4,191.0"/><circle cx="142" cy="196" r="5"/><circle cx="178" cy="199" r="6.5"/></g>
           <g data-part="browR" fill="#17201B"><polygon points="256.8,175.1 220.4,182.7 223.6,195.3 259.2,184.9"/><circle cx="258" cy="180" r="5"/><circle cx="222" cy="189" r="6.5"/></g>
@@ -98,11 +98,13 @@
           </div>
         </div>
         <p class="s-open__hint" data-open-hint><span data-i18n="open.hint">Role para montar</span><i aria-hidden="true"></i></p>
+        <!-- The mascot's cover, grown until it is the next scene's green. -->
+        <div class="s-open__grow" data-open-grow aria-hidden="true"></div>
       </div>
     </section>
 
     <!-- 2 · How a day works, scrubbed by scroll -->
-    <section class="s-day band band--green" id="como-funciona" data-scene="day">
+    <section class="s-day" id="como-funciona" data-scene="day">
       <div class="s-day__sticky">
         <div class="s-day__text">
           <p class="overline" data-i18n="how.overline">Como funciona</p>
@@ -149,11 +151,12 @@
             </div>
           </div>
         </div>
+        <!-- A white page turns over the green: the features are on it. -->
+        <div class="s-day__page" data-day-page aria-hidden="true"></div>
       </div>
     </section>
 
     <!-- 3 · Features: a pinned phone changes screen as each chapter passes -->
-    <div class="band band--white">
     <section class="s-feat" id="recursos" data-scene="feat">
       <div class="s-feat__chapters">
         <article class="chapter" data-chapter="0">
@@ -180,6 +183,8 @@
           <p class="lead" data-i18n="f4.body">Mapa de estudos do ano, recordes, nível e conquistas. Tudo no seu perfil, para ver o quanto você já andou.</p>
           <div class="chapter__phone phone"><img src="/assets/app/05-profile-2d.webp" alt="" loading="lazy" width="660" height="1434" /></div>
         </article>
+        <!-- The phone grows until its black frame is the whole screen. -->
+        <div class="s-feat__exit" data-feat-exit aria-hidden="true"><div class="s-feat__exit-stick"><div class="s-feat__exit-shape" data-feat-exit-shape></div></div></div>
       </div>
       <div class="s-feat__pin" aria-hidden="true">
         <div class="phone s-feat__phone" data-feat-phone>
@@ -194,7 +199,6 @@
         </p>
       </div>
     </section>
-    </div>
 
     <!-- PRO -->
     <section class="section pro" id="pro">
@@ -219,7 +223,6 @@
     </section>
 
     <!-- Download -->
-    <div class="band band--white">
     <section class="section cta" id="baixar">
       <img class="mark" src="/assets/brand/mascot/acenando.svg" alt="" width="160" height="164" />
       <h2 class="display display--md reveal">
@@ -234,7 +237,6 @@
         </a>
       </div>
     </section>
-    </div>
   </main>
 
   <footer class="footer">
@@ -249,6 +251,6 @@
     <p class="footer__meta"><span data-i18n="footer.made">Feito no Brasil</span> · <span id="year"></span></p>
   </footer>
 
-  <script src="/script.js?v=41" defer></script>
+  <script src="/script.js?v=50" defer></script>
 </body>
 </html>

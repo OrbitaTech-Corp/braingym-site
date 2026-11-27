@@ -1,7 +1,9 @@
 // BrainGym — landing.
-// PT/EN copy, the nav backdrop, and the scroll scenes: scrolling drives the
+// PT/EN copy, the nav pill, and the scroll scenes: scrolling drives the
 // mascot putting itself together, a study day playing out, and a pinned phone
-// changing screens. With reduced motion every scene shows its final state.
+// changing screens. Between scenes the colour is carried by an object rather
+// than cut: the mascot's cover grows into the green, a white page turns over
+// it, and the phone's frame widens into the black the page ends on. With reduced motion every scene shows its final state.
 // The language choice is stored under `braingym.lang`, shared with legal.js.
 
 (() => {
@@ -146,6 +148,14 @@
   // 1 · Opening
   const open = document.querySelector('[data-scene="open"]');
   const mascot = document.querySelector('[data-open-mark]');
+  const openSticky = document.querySelector('.s-open__sticky');
+  const grow = document.querySelector('[data-open-grow]');
+  const cover = mascot && mascot.querySelector('[data-part="cover"] > rect');
+  // Everything but the plain cover fades before the cover grows.
+  const fading = mascot ? [
+    ...mascot.querySelectorAll('[data-part]:not([data-part="cover"])'),
+    ...mascot.querySelectorAll('.shade'),
+  ] : [];
   const intro = document.querySelector('[data-open-intro]');
   const copy = document.querySelector('[data-open-copy]');
   const hint = document.querySelector('[data-open-hint]');
@@ -169,19 +179,33 @@
 
   function renderOpen(p) {
     if (!open) return;
-    const build = range(p, 0.02, 0.5);               // parts → mascot
-    const shrink = smooth(range(p, 0.5, 0.8));       // mascot moves up and shrinks
-    const reveal = smooth(range(p, 0.62, 0.9));      // copy comes in
+    const build = range(p, 0.02, 0.36);              // parts → mascot
+    const shrink = smooth(range(p, 0.36, 0.52));     // mascot moves up and shrinks
+    const reveal = smooth(range(p, 0.44, 0.58));     // copy comes in
+    const g = range(p, 0.72, 1);                     // the cover grows into the green
+    const fade = 1 - smooth(range(g, 0, 0.3));
     drawMascot(mascot, build);
     const k = lerp(1, geo.m / geo.S, shrink);
     const cy = lerp(geo.startY, geo.endY, shrink);
     mascot.style.transform = `translate(${vp.w / 2 - geo.S / 2}px, ${cy - geo.S / 2}px) scale(${k})`;
     intro.style.opacity = 1 - range(build, 0, 0.45);
     intro.style.transform = `translateY(${-24 * range(build, 0, 0.45)}px)`;
-    copy.style.opacity = reveal;
+    copy.style.opacity = reveal * fade;
     copy.style.transform = `translate(-50%, ${36 * (1 - reveal)}px)`;
-    copy.style.pointerEvents = reveal > 0.6 ? 'auto' : 'none';
+    copy.style.pointerEvents = reveal > 0.6 && fade > 0.5 ? 'auto' : 'none';
     hint.style.opacity = 1 - range(p, 0.02, 0.12);
+    fading.forEach((el) => { el.style.opacity = fade; });
+
+    if (g > 0.2 && cover) {
+      const r = cover.getBoundingClientRect();
+      const box = openSticky.getBoundingClientRect();
+      const t = smooth(range(g, 0.25, 1));
+      const radius = 34 * (r.width / 200);
+      grow.style.visibility = 'visible';
+      grow.style.clipPath = `inset(${lerp(r.top - box.top, 0, t)}px ${lerp(box.right - r.right, 0, t)}px ${lerp(box.bottom - r.bottom, 0, t)}px ${lerp(r.left - box.left, 0, t)}px round ${lerp(radius, 0, t)}px)`;
+    } else {
+      grow.style.visibility = 'hidden';
+    }
   }
 
   // 2 · A study day
@@ -213,8 +237,18 @@
     lastFilled = -1;
   }
 
-  function renderDay(p) {
+  const page = document.querySelector('[data-day-page]');
+
+  function renderDay(pp) {
     if (!day) return;
+    const turn = range(pp, 0.84, 1);
+    if (turn > 0) {
+      page.style.visibility = 'visible';
+      page.style.transform = `perspective(2000px) rotateY(${lerp(100, 0, smooth(turn))}deg)`;
+    } else {
+      page.style.visibility = 'hidden';
+    }
+    const p = clamp(pp / 0.8);
     const step = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
     if (step !== lastStep) {
       steps.forEach((li, i) => li.classList.toggle('is-on', i === step));
@@ -262,6 +296,33 @@
   const pill = document.querySelector('[data-feat-pill]');
   let lastChapter = -1;
 
+  const exit = document.querySelector('[data-feat-exit]');
+  const exitStick = exit && exit.firstElementChild;
+  const exitShape = document.querySelector('[data-feat-exit-shape]');
+  let exitE = 0;
+
+  // The phone (pinned on wide screens, a phone-sized shape on narrow ones)
+  // widens until its black frame is the whole screen.
+  function renderExit() {
+    if (!exit) return;
+    const r = exit.getBoundingClientRect();
+    exitE = clamp(-r.top / (r.height - vp.h));
+    if (exitE <= 0) { exitShape.style.visibility = 'hidden'; return; }
+    let from;
+    if (vp.w > 960 && phone) {
+      from = phone.getBoundingClientRect();
+    } else {
+      const w = Math.min(330, vp.w * 0.74), h = w * 1434 / 660;
+      from = { left: (vp.w - w) / 2, right: (vp.w + w) / 2, top: (vp.h - h) / 2, bottom: (vp.h + h) / 2, width: w };
+    }
+    const box = exitStick.getBoundingClientRect();
+    const t = smooth(range(exitE, 0.2, 1));
+    const radius = 54 * (from.width / 330);
+    exitShape.style.visibility = 'visible';
+    exitShape.style.opacity = smooth(range(exitE, 0, 0.22));
+    exitShape.style.clipPath = `inset(${lerp(from.top - box.top, 0, t)}px ${lerp(box.right - from.right, 0, t)}px ${lerp(box.bottom - from.bottom, 0, t)}px ${lerp(from.left - box.left, 0, t)}px round ${lerp(radius, 0, t)}px)`;
+  }
+
   function renderFeat(p) {
     if (!feat) return;
     let best = 0, bestD = Infinity;
@@ -276,7 +337,8 @@
       pill.classList.toggle('is-on', best === 0);
       lastChapter = best;
     }
-    phone.style.transform = `rotate(${lerp(-3, 3, p)}deg) translateY(${lerp(16, -16, p)}px)`;
+    const still = 1 - exitE;
+    phone.style.transform = `rotate(${lerp(-3, 3, p) * still}deg) translateY(${lerp(16, -16, p) * still}px)`;
   }
 
   // Parallax and the reading bar
@@ -294,7 +356,10 @@
 
     if (open) { const r = open.getBoundingClientRect(); if (r.bottom > 0 && r.top < vp.h) renderOpen(sceneProgress(open)); }
     if (day) { const r = day.getBoundingClientRect(); if (r.bottom > 0 && r.top < vp.h) renderDay(sceneProgress(day)); }
-    if (feat && vp.w > 960) { const r = feat.getBoundingClientRect(); if (r.bottom > 0 && r.top < vp.h) renderFeat(sceneProgress(feat)); }
+    if (feat) {
+      const r = feat.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < vp.h) { renderExit(); if (vp.w > 960) renderFeat(sceneProgress(feat)); }
+    }
     parallax.forEach((el) => {
       const r = el.parentElement.getBoundingClientRect();
       const d = r.top + r.height / 2 - vp.h / 2;
@@ -308,9 +373,11 @@
   function layout() {
     vp.w = window.innerWidth; vp.h = window.innerHeight;
     layoutOpen();
+    // The exit layer spans the screen although it sits in the left column.
+    if (exitStick) { exitStick.style.marginLeft = '0px'; exitStick.style.marginLeft = -exitStick.getBoundingClientRect().left + 'px'; }
     if (reduceMotion) {
-      // Finished states, laid out once.
-      renderOpen(1); renderDay(1);
+      // Finished states, laid out once, without the colour transitions.
+      renderOpen(0.65); renderDay(0.8);
       chapters.forEach((c) => c.classList.add('is-on'));
       screens.forEach((s, i) => s.classList.toggle('is-on', i === 0));
     }
