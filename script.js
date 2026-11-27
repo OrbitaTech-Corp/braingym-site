@@ -27,7 +27,6 @@
     'nav.download': 'Get the app',
     'open.intro': 'Every day counts.',
     'open.hint': 'Scroll to build it',
-    'hero.badge': 'Now on the App Store',
     'hero.title1': 'Every day',
     'hero.title2': 'counts.',
     'hero.lead': 'Study, check in with a photo and watch your streak grow. With friends alongside, it gets a lot harder to stop.',
@@ -260,9 +259,7 @@
   const chapters = [...document.querySelectorAll('[data-chapter]')];
   const screens = [...document.querySelectorAll('[data-feat-screen]')];
   const phone = document.querySelector('[data-feat-phone]');
-  const glow = document.querySelector('[data-feat-glow]');
   const pill = document.querySelector('[data-feat-pill]');
-  const TINTS = { gold: 'rgba(217,179,106,.22)', green: 'rgba(69,208,46,.18)', blue: 'rgba(143,195,221,.22)' };
   let lastChapter = -1;
 
   function renderFeat(p) {
@@ -276,7 +273,6 @@
     if (best !== lastChapter) {
       chapters.forEach((c, i) => c.classList.toggle('is-on', i === best));
       screens.forEach((s, i) => s.classList.toggle('is-on', i === best));
-      glow.style.setProperty('--tint', TINTS[chapters[best].dataset.tint] || TINTS.green);
       pill.classList.toggle('is-on', best === 0);
       lastChapter = best;
     }

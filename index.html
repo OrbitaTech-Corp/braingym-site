@@ -9,7 +9,7 @@
   <meta property="og:title" content="BrainGym · Cada dia conta." />
   <meta property="og:description" content="Estude, faça check-in com foto e veja sua sequência crescer." />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="/assets/brand/og.png?v=2" />
+  <meta property="og:image" content="/assets/brand/og.png?v=3" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="apple-itunes-app" content="app-id=6834921239" />
   <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg?v=2" />
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=40" />
+  <link rel="stylesheet" href="/styles.css?v=41" />
 </head>
 <body>
   <header class="nav" data-nav>
@@ -84,7 +84,6 @@
           </g>
         </svg>
         <div class="s-open__copy" data-open-copy>
-          <p class="chip"><span class="dot"></span><span data-i18n="hero.badge">Disponível na App Store</span></p>
           <h1 class="display display--hero">
             <span data-i18n="hero.title1">Cada dia</span>
             <em data-i18n="hero.title2">conta.</em>
@@ -103,7 +102,7 @@
     </section>
 
     <!-- 2 · How a day works, scrubbed by scroll -->
-    <section class="s-day" id="como-funciona" data-scene="day">
+    <section class="s-day band band--green" id="como-funciona" data-scene="day">
       <div class="s-day__sticky">
         <div class="s-day__text">
           <p class="overline" data-i18n="how.overline">Como funciona</p>
@@ -154,27 +153,28 @@
     </section>
 
     <!-- 3 · Features: a pinned phone changes screen as each chapter passes -->
+    <div class="band band--white">
     <section class="s-feat" id="recursos" data-scene="feat">
       <div class="s-feat__chapters">
-        <article class="chapter" data-chapter="0" data-tint="gold">
-          <p class="overline overline--gold" data-i18n="f1.overline">Sequência</p>
+        <article class="chapter" data-chapter="0">
+          <p class="overline" data-i18n="f1.overline">Sequência</p>
           <h2 class="title" data-i18n="f1.title">Não quebre a corrente.</h2>
           <p class="lead" data-i18n="f1.body">Quando o dia ainda está em aberto, o app mostra quanto tempo falta até a meia-noite. Uma foto e o dia está garantido.</p>
           <div class="chapter__phone phone"><img src="/assets/app/02-home-atrisk-2d.webp" alt="" loading="lazy" width="660" height="1434" /></div>
         </article>
-        <article class="chapter" data-chapter="1" data-tint="green">
+        <article class="chapter" data-chapter="1">
           <p class="overline" data-i18n="f2.overline">Desafios</p>
           <h2 class="title" data-i18n="f2.title">Desafie sua turma.</h2>
           <p class="lead" data-i18n="f2.body">Crie um desafio, chame a turma com um link pelo WhatsApp e marque encontros de estudo, online ou presenciais. Ranking e meta da semana para manter todo mundo no ritmo.</p>
           <div class="chapter__phone phone"><img src="/assets/app/03-challenge-2d.webp" alt="" loading="lazy" width="660" height="1434" /></div>
         </article>
-        <article class="chapter" data-chapter="2" data-tint="green">
+        <article class="chapter" data-chapter="2">
           <p class="overline" data-i18n="f3.overline">Feed</p>
           <h2 class="title" data-i18n="f3.title">Ninguém estuda sozinho.</h2>
           <p class="lead" data-i18n="f3.body">Siga quem te motiva e veja primeiro quem estuda com você. Reaja aos check-ins, ou segure o ⚡ para responder com uma selfie.</p>
           <div class="chapter__phone phone"><img src="/assets/app/04-feed-2d.webp" alt="" loading="lazy" width="660" height="1434" /></div>
         </article>
-        <article class="chapter" data-chapter="3" data-tint="blue">
+        <article class="chapter" data-chapter="3">
           <p class="overline" data-i18n="f4.overline">Progresso</p>
           <h2 class="title" data-i18n="f4.title">Seu progresso, dia a dia.</h2>
           <p class="lead" data-i18n="f4.body">Mapa de estudos do ano, recordes, nível e conquistas. Tudo no seu perfil, para ver o quanto você já andou.</p>
@@ -182,7 +182,6 @@
         </article>
       </div>
       <div class="s-feat__pin" aria-hidden="true">
-        <div class="s-feat__glow" data-feat-glow></div>
         <div class="phone s-feat__phone" data-feat-phone>
           <img src="/assets/app/02-home-atrisk-2d.webp" alt="" data-feat-screen="0" class="is-on" />
           <img src="/assets/app/03-challenge-2d.webp" alt="" data-feat-screen="1" loading="lazy" />
@@ -195,13 +194,13 @@
         </p>
       </div>
     </section>
-
+    </div>
 
     <!-- PRO -->
     <section class="section pro" id="pro">
       <div class="pro__card reveal">
         <div class="pro__copy">
-          <p class="chip chip--gold">BrainGym PRO</p>
+          <p class="chip">BrainGym PRO</p>
           <h2 class="title" data-i18n="pro.title">Um dia ruim não apaga sua sequência.</h2>
           <p class="lead" data-i18n="pro.body">O PRO protege sua sequência uma vez por semana e libera tudo para quem leva o estudo a sério.</p>
           <ul class="pro__list">
@@ -220,6 +219,7 @@
     </section>
 
     <!-- Download -->
+    <div class="band band--white">
     <section class="section cta" id="baixar">
       <img class="mark" src="/assets/brand/mascot/acenando.svg" alt="" width="160" height="164" />
       <h2 class="display display--md reveal">
@@ -234,6 +234,7 @@
         </a>
       </div>
     </section>
+    </div>
   </main>
 
   <footer class="footer">
@@ -248,6 +249,6 @@
     <p class="footer__meta"><span data-i18n="footer.made">Feito no Brasil</span> · <span id="year"></span></p>
   </footer>
 
-  <script src="/script.js?v=40" defer></script>
+  <script src="/script.js?v=41" defer></script>
 </body>
 </html>
