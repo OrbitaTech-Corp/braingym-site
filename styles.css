@@ -292,13 +292,20 @@ h1, h2, h3, p, ol, ul { margin: 0; }
 
 /* ---------- Scene 2 · A day ---------- */
 
-.s-day { position: relative; height: 440vh; }
-/* The page hinges on the left edge of the screen, like a book's spine. */
-.s-day__page {
+.s-day { position: relative; height: 520vh; }
+/* The book that ends the day. It sits on the green it is made of, so it
+   gets a hard black offset shadow, a sticker's edge rather than a glow. */
+.s-day__book {
   position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw; z-index: 5;
-  background: #FFFFFF; transform-origin: 0 50%; backface-visibility: hidden;
   pointer-events: none; visibility: hidden;
 }
+.s-day__mascot {
+  position: absolute; left: 50%; top: 50%; overflow: visible;
+  filter: drop-shadow(10px 10px 0 #161A18);
+}
+.s-day__page, .s-day__cover { position: absolute; visibility: hidden; }
+.s-day__page { background: #FFFFFF; }
+.s-day__cover { background: #45D02E; transform-origin: 0 50%; }
 .s-day__sticky {
   position: sticky; top: 0; height: 100vh; height: 100svh;
   max-width: var(--max); margin: 0 auto; padding: 90px var(--gutter) 40px;
@@ -412,7 +419,7 @@ h1, h2, h3, p, ol, ul { margin: 0; }
 
 @media (max-width: 960px) {
   .s-open { height: 320vh; }
-  .s-day { height: 400vh; }
+  .s-day { height: 480vh; }
   .s-day__sticky { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 18px; padding-top: 76px; align-items: start; }
   .s-day__text .title { font-size: 34px; margin-bottom: 12px; }
   .s-day__text .overline { margin-bottom: 10px; }
@@ -433,7 +440,7 @@ h1, h2, h3, p, ol, ul { margin: 0; }
 .rm .s-open__sticky, .rm .s-day__sticky { position: relative; height: auto; min-height: 100svh; }
 .rm .s-open__hint { display: none; }
 .rm .streak__mascot { transform: none; transition: none; }
-.rm .s-open__grow, .rm .s-day__page, .rm .s-feat__exit { display: none; }
+.rm .s-open__grow, .rm .s-day__book, .rm .s-feat__exit { display: none; }
 .rm .chapter { opacity: 1; }
 .rm .s-day__steps li { opacity: 1; display: grid; }
 

@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=50" />
+  <link rel="stylesheet" href="/styles.css?v=51" />
 </head>
 <body>
   <header class="nav" data-nav>
@@ -151,8 +151,50 @@
             </div>
           </div>
         </div>
-        <!-- A white page turns over the green: the features are on it. -->
-        <div class="s-day__page" data-day-page aria-hidden="true"></div>
+        <!-- The mascot comes back, closes its face, opens its cover, and the
+             white page inside grows into the page the features are on. -->
+        <div class="s-day__book" data-day-book aria-hidden="true">
+  <svg class="s-day__mascot" data-day-mascot-book viewBox="-20 20 440 450" aria-hidden="true">
+            <defs>
+              <clipPath id="bk-pages"><rect x="96" y="120" width="236" height="270" rx="30"/></clipPath>
+              <clipPath id="bk-cover"><rect x="96" y="110" width="200" height="290" rx="34"/></clipPath>
+              <clipPath id="bk-mouth"><path d="M168 280 Q200 292 232 276 Q238 276 237 282 Q233 314 200 316 Q168 314 165 285 Q165 279 168 280 Z"/></clipPath>
+            </defs>
+            <g data-bpart="legs" fill="#2FB03A">
+              <rect x="150" y="380" width="30" height="62" rx="15"/><ellipse cx="165" cy="446" rx="30" ry="14"/>
+              <rect x="228" y="380" width="30" height="62" rx="15"/><ellipse cx="243" cy="446" rx="30" ry="14"/>
+            </g>
+            <g data-bpart="armL"><line x1="108" y1="262" x2="42.9" y2="327.1" stroke="#2FB03A" stroke-width="34" stroke-linecap="round"/><circle cx="42.9" cy="327.1" r="24" fill="#2FB03A"/></g>
+            <g data-bpart="armR"><line x1="330" y1="262" x2="395.1" y2="327.1" stroke="#2FB03A" stroke-width="34" stroke-linecap="round"/><circle cx="395.1" cy="327.1" r="24" fill="#2FB03A"/></g>
+            <g data-bpart="back">
+              <rect x="96" y="110" width="244" height="290" rx="36" fill="#1F8F3A"/>
+              <g clip-path="url(#bk-pages)">
+                <rect x="292" y="100" width="40" height="300" fill="#FFF7E8"/>
+                <rect x="302" y="100" width="2" height="300" fill="#E2D2B4"/><rect x="311" y="100" width="2" height="300" fill="#E2D2B4"/>
+                <rect x="319" y="100" width="2" height="300" fill="#E2D2B4"/><rect x="326" y="100" width="2" height="300" fill="#E2D2B4"/>
+                <rect x="292" y="100" width="9" height="300" fill="#EFE2C9"/>
+              </g>
+            </g>
+            <g data-bpart="ribbon"><path d="M306 126 V58 L316 66 L326 58 V126 Z" fill="#1C5240"/></g>
+            <g data-bpart="cover" clip-path="url(#bk-cover)">
+              <rect x="96" y="110" width="200" height="290" fill="#45D02E"/>
+              <path class="shade" d="M96 110 H296 V132 C240 136 160 140 96 150 Z" fill="#6EE03C"/>
+              <rect class="shade" x="114" y="122" width="62" height="9" rx="4.5" fill="#8EEA62" transform="rotate(-5 145 126)"/>
+              <path class="shade" d="M96 400 V376 C160 368 240 368 296 372 V400 Z" fill="#2FB03A"/>
+              <rect class="shade" x="286" y="110" width="10" height="290" fill="#2FA62A"/>
+            </g>
+            <g data-bpart="browL" fill="#17201B"><polygon points="141.6,201.0 177.5,205.5 178.5,192.5 142.4,191.0"/><circle cx="142" cy="196" r="5"/><circle cx="178" cy="199" r="6.5"/></g>
+            <g data-bpart="browR" fill="#17201B"><polygon points="256.8,175.1 220.4,182.7 223.6,195.3 259.2,184.9"/><circle cx="258" cy="180" r="5"/><circle cx="222" cy="189" r="6.5"/></g>
+            <g data-bpart="eyeL"><g><ellipse cx="161" cy="236" rx="22" ry="28" fill="#17201B"/><ellipse cx="168" cy="226" rx="7.5" ry="8" fill="#fff"/><circle cx="153" cy="245" r="3" fill="#fff"/></g></g>
+            <g data-bpart="eyeR"><g><ellipse cx="238" cy="236" rx="22" ry="28" fill="#17201B"/><ellipse cx="245" cy="226" rx="7.5" ry="8" fill="#fff"/><circle cx="230" cy="245" r="3" fill="#fff"/></g></g>
+            <g data-bpart="mouth">
+              <path d="M168 280 Q200 292 232 276 Q238 276 237 282 Q233 314 200 316 Q168 314 165 285 Q165 279 168 280 Z" fill="#17201B"/>
+              <g clip-path="url(#bk-mouth)"><ellipse cx="201" cy="318" rx="24" ry="14" fill="#FF8D8D"/></g>
+            </g>
+          </svg>
+          <div class="s-day__page" data-day-page></div>
+          <div class="s-day__cover" data-day-cover></div>
+        </div>
       </div>
     </section>
 
@@ -251,6 +293,6 @@
     <p class="footer__meta"><span data-i18n="footer.made">Feito no Brasil</span> · <span id="year"></span></p>
   </footer>
 
-  <script src="/script.js?v=50" defer></script>
+  <script src="/script.js?v=51" defer></script>
 </body>
 </html>

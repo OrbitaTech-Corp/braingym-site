@@ -2,8 +2,9 @@
 // PT/EN copy, the nav pill, and the scroll scenes: scrolling drives the
 // mascot putting itself together, a study day playing out, and a pinned phone
 // changing screens. Between scenes the colour is carried by an object rather
-// than cut: the mascot's cover grows into the green, a white page turns over
-// it, and the phone's frame widens into the black the page ends on. With reduced motion every scene shows its final state.
+// than cut: the mascot's cover grows into the green, the mascot comes back and
+// opens into a white page, and the phone's frame widens into the black the
+// page ends on. With reduced motion every scene shows its final state.
 // The language choice is stored under `braingym.lang`, shared with legal.js.
 
 (() => {
@@ -237,18 +238,72 @@
     lastFilled = -1;
   }
 
-  const page = document.querySelector('[data-day-page]');
+  // The book that ends the day: the mascot pops back in on the green, its
+  // face and limbs fade until only the cover is left, the cover swings open
+  // on its spine, and the white page underneath grows to fill the screen.
+  const book = document.querySelector('[data-day-book]');
+  const bookSvg = book && book.querySelector('svg');
+  const bookCoverRect = bookSvg && bookSvg.querySelector('[data-bpart="cover"] > rect');
+  const bookFading = bookSvg ? [
+    ...bookSvg.querySelectorAll('[data-bpart]:not([data-bpart="cover"])'),
+    ...bookSvg.querySelectorAll('.shade'),
+  ] : [];
+  const bookPage = document.querySelector('[data-day-page]');
+  const bookCover = document.querySelector('[data-day-cover]');
+  const dayText = document.querySelector('.s-day__text');
+  const dayStage = document.querySelector('.s-day .stage');
+
+  function renderBook(t) {
+    if (!book) return;
+    const away = 1 - smooth(range(t, 0, 0.16));
+    dayText.style.opacity = away; dayStage.style.opacity = away;
+    if (t <= 0) { book.style.visibility = 'hidden'; return; }
+    book.style.visibility = 'visible';
+
+    const box = book.getBoundingClientRect();
+    const S = Math.round(Math.min(vp.h * 0.5, vp.w * 0.62, 420));
+    bookSvg.style.width = S + 'px'; bookSvg.style.height = S + 'px';
+    const pop = range(t, 0.04, 0.24);
+    const k = pop < 1 ? Math.max(0, 1 + 2.6 * Math.pow(pop - 1, 3) + 1.6 * Math.pow(pop - 1, 2)) : 1;
+    bookSvg.style.transform = `translate(-50%, -50%) scale(${k.toFixed(3)})`;
+    const fade = 1 - smooth(range(t, 0.32, 0.46));
+    bookFading.forEach((el) => { el.style.opacity = fade; });
+
+    // From here the cover and the page are plain boxes laid over the cover.
+    const open = t >= 0.46;
+    bookSvg.style.visibility = open ? 'hidden' : 'visible';
+    bookPage.style.visibility = bookCover.style.visibility = open ? 'visible' : 'hidden';
+    if (!open) return;
+    const r = bookCoverRect.getBoundingClientRect();
+    const radius = 34 * (r.width / 200);
+    const shadow = 10;
+    const swing = smooth(range(t, 0.48, 0.7));
+    const angle = -180 * swing;
+    const grow = smooth(range(t, 0.68, 1));
+    // Slide right by half a cover as it opens, so the open spread is centred.
+    const shift = (r.width / 2) * swing;
+    const x = lerp(r.left - box.left + shift, 0, grow), y = lerp(r.top - box.top, 0, grow);
+    const w = lerp(r.width, box.width, grow), h = lerp(r.height, box.height, grow);
+    Object.assign(bookPage.style, {
+      left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px',
+      borderRadius: lerp(radius, 0, grow) + 'px',
+      boxShadow: `${shadow * (1 - grow)}px ${shadow * (1 - grow)}px 0 #161A18`,
+      zIndex: angle < -90 ? 2 : 1,
+    });
+    Object.assign(bookCover.style, {
+      left: (r.left - box.left + shift) + 'px', top: (r.top - box.top) + 'px', width: r.width + 'px', height: r.height + 'px',
+      borderRadius: radius + 'px',
+      background: angle < -90 ? '#1F8F3A' : '#45D02E',
+      boxShadow: `${shadow}px ${shadow}px 0 #161A18`,
+      transform: `perspective(1400px) rotateY(${angle}deg)`,
+      zIndex: angle < -90 ? 1 : 2,
+    });
+  }
 
   function renderDay(pp) {
     if (!day) return;
-    const turn = range(pp, 0.84, 1);
-    if (turn > 0) {
-      page.style.visibility = 'visible';
-      page.style.transform = `perspective(2000px) rotateY(${lerp(100, 0, smooth(turn))}deg)`;
-    } else {
-      page.style.visibility = 'hidden';
-    }
-    const p = clamp(pp / 0.8);
+    renderBook(range(pp, 0.68, 1));
+    const p = clamp(pp / 0.66);
     const step = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
     if (step !== lastStep) {
       steps.forEach((li, i) => li.classList.toggle('is-on', i === step));
@@ -377,7 +432,7 @@
     if (exitStick) { exitStick.style.marginLeft = '0px'; exitStick.style.marginLeft = -exitStick.getBoundingClientRect().left + 'px'; }
     if (reduceMotion) {
       // Finished states, laid out once, without the colour transitions.
-      renderOpen(0.65); renderDay(0.8);
+      renderOpen(0.65); renderDay(0.66);
       chapters.forEach((c) => c.classList.add('is-on'));
       screens.forEach((s, i) => s.classList.toggle('is-on', i === 0));
     }
