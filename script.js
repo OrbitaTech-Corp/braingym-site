@@ -1,6 +1,6 @@
 // BrainGym — landing.
 // PT/EN copy, the nav backdrop, and the scroll scenes: scrolling drives the
-// shelf gathering into the B, a study day playing out, and a pinned phone
+// mascot putting itself together, a study day playing out, and a pinned phone
 // changing screens. With reduced motion every scene shows its final state.
 // The language choice is stored under `braingym.lang`, shared with legal.js.
 
@@ -55,6 +55,7 @@
     'f4.overline': 'Progress',
     'f4.title': 'Your progress, day by day.',
     'f4.body': "A map of your year of studying, records, level and achievements. All on your profile, so you can see how far you've come.",
+    'pill.ends': 'Ends in 1h30min',
     'pro.title': "A bad day doesn't erase your streak.",
     'pro.body': 'PRO protects your streak once a week and unlocks everything for people who take studying seriously.',
     'pro.l1': 'Streak protection, once a week',
@@ -96,126 +97,42 @@
 
   document.querySelectorAll('[data-lang]').forEach((btn) => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
 
-  // ------------------------------------------------------------- the shelf
-  // Port of EstanteMark (BrandMark.swift): progress 0 = the B, 1 = shelf.
+  // ----------------------------------------------------------- the mascot
+  // The 2D mascot (docs/brand/marca-2d in the app repo), drawn inline in
+  // index.html as separate parts. At progress 0 the parts float apart; at 1
+  // they sit where the mascot has them. Each part: where it waits (dx, dy,
+  // turn, scale) and the point it turns and scales around, in SVG units.
 
-  const BOOKS = [
-    { name: 'stem', kind: 'upright', r: [22, 12, 33, 88] },
-    { name: 'top', kind: 'lying', r: [35, 12, 56.6, 21] },
-    { name: 'today', kind: 'endOn', spine: 6.4, r: [59.4, 12, 68.6, 42.6], today: true, tilt: -4 },
-    { name: 'waist', kind: 'lying', r: [35, 44, 61, 53] },
-    { name: 'lower', kind: 'endOn', spine: 7.6, r: [62.4, 44.6, 73.4, 88] },
-    { name: 'bottom', kind: 'lying', r: [35, 79, 61, 88] },
-  ].map((b) => {
-    const [x0, y0, x1, y1] = b.r;
-    return { ...b, x: x0, y: y0, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
-  });
-  const SHELF_ORDER = ['stem', 'lower', 'bottom', 'waist', 'top', 'today'];
-  const ASSEMBLE = ['stem', 'bottom', 'waist', 'top', 'lower', 'today'];
-  const SPAN = 0.44;
-  const STAGGER = (1 - SPAN) / (ASSEMBLE.length - 1);
-  const COLORS = { main: '#7DC4A8', today: '#EDEFF1', cut: '#0B0D10' };
+  const PARTS = [
+    { name: 'back', from: { dx: 120, dy: -40, r: 14 }, at: [218, 255] },
+    { name: 'cover', from: { dx: -110, dy: 30, r: -12 }, at: [196, 255] },
+    { name: 'ribbon', from: { dx: 40, dy: -150, r: 28 }, at: [316, 92] },
+    { name: 'legs', from: { dx: 0, dy: 90, r: 0 }, at: [204, 411] },
+    { name: 'armL', from: { dx: -80, dy: 30, r: -40 }, at: [108, 262] },
+    { name: 'armR', from: { dx: 80, dy: 30, r: 40 }, at: [330, 262] },
+    { name: 'browL', from: { dx: -40, dy: -110, r: -30 }, at: [160, 197] },
+    { name: 'browR', from: { dx: 40, dy: -110, r: 30 }, at: [240, 185] },
+    { name: 'eyeL', from: { s: 0 }, at: [161, 236] },
+    { name: 'eyeR', from: { s: 0 }, at: [238, 236] },
+    { name: 'mouth', from: { s: 0, dy: 20 }, at: [201, 296] },
+  ];
+  const SPAN = 0.4;
+  const STAGGER = (1 - SPAN) / (PARTS.length - 1);
+  const back = (t) => { const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 
-  function pivot(b, lx, ly, tx, ty, deg) {
-    const a = deg * Math.PI / 180;
-    const vx = b.cx - lx, vy = b.cy - ly;
-    return { dx: tx + vx * Math.cos(a) - vy * Math.sin(a) - b.cx, dy: ty + vx * Math.sin(a) + vy * Math.cos(a) - b.cy, angle: deg };
-  }
-
-  const SHELF = (() => {
-    const out = {};
-    let x = 14;
-    SHELF_ORDER.forEach((name) => {
-      const b = BOOKS.find((k) => k.name === name);
-      const lying = b.kind === 'lying';
-      const w = lying ? b.h : b.w, h = lying ? b.w : b.h;
-      if (name === 'today') {
-        x += 2.6;
-        out[name] = pivot(b, b.x, b.y + b.h, x, 88, -8);
-      } else {
-        out[name] = { dx: x + w / 2 - b.cx, dy: 88 - h / 2 - b.cy, angle: lying ? -90 : 0 };
-      }
-      x += w + 1.5;
+  function drawMascot(svg, p) {
+    if (!svg) return;
+    if (!svg._parts) svg._parts = PARTS.map((part) => ({ ...part, el: svg.querySelector(`[data-part="${part.name}"]`) }));
+    svg._parts.forEach((part, i) => {
+      const t = clamp((p - i * STAGGER) / SPAN);
+      const e = part.from.s === 0 ? back(t) : smooth(t);
+      const f = part.from, [cx, cy] = part.at;
+      const dx = lerp(f.dx || 0, 0, e), dy = lerp(f.dy || 0, 0, e), r = lerp(f.r || 0, 0, e);
+      const k = f.s === 0 ? Math.max(0, e) : 1;
+      part.el.setAttribute('transform',
+        `translate(${dx.toFixed(2)} ${dy.toFixed(2)}) rotate(${r.toFixed(2)} ${cx} ${cy}) translate(${cx} ${cy}) scale(${k.toFixed(3)}) translate(${-cx} ${-cy})`);
     });
-    return out;
-  })();
-
-  function bodyPath(ctx, b, rl, rr) {
-    rr = Math.min(rr, b.h / 2, b.w); rl = Math.min(rl, b.h / 2);
-    const { x, y, w, h } = b;
-    ctx.beginPath();
-    ctx.moveTo(x + rl, y);
-    ctx.lineTo(x + w - rr, y);
-    ctx.arc(x + w - rr, y + rr, rr, -Math.PI / 2, 0);
-    ctx.lineTo(x + w, y + h - rr);
-    ctx.arc(x + w - rr, y + h - rr, rr, 0, Math.PI / 2);
-    ctx.lineTo(x + rl, y + h);
-    ctx.arc(x + rl, y + h - rl, rl, Math.PI / 2, Math.PI);
-    ctx.lineTo(x, y + rl);
-    ctx.arc(x + rl, y + rl, rl, Math.PI, Math.PI * 1.5);
-    ctx.closePath();
-  }
-
-  function bands(ctx, b) {
-    const lw = b.w < 9 ? 0.95 : 1.1;
-    [b.y + 2.8, b.y + 4.7, b.y + b.h - 3.6].forEach((y) => ctx.fillRect(b.x + 1.1, y, b.w - 2.2, lw));
-  }
-
-  function pages(ctx, b, rad) {
-    rad = Math.min(rad, b.h / 2, b.w);
-    const edge = (y) => {
-      if (y < b.y + rad) { const d = b.y + rad - y; return b.x + b.w - rad + Math.sqrt(Math.max(rad * rad - d * d, 0)); }
-      if (y > b.y + b.h - rad) { const d = y - (b.y + b.h - rad); return b.x + b.w - rad + Math.sqrt(Math.max(rad * rad - d * d, 0)); }
-      return b.x + b.w;
-    };
-    const stops = b.h < 25 ? [1 / 3, 2 / 3] : [0.25, 0.5, 0.75];
-    stops.forEach((k) => {
-      const y = b.y + b.h * k, x0 = b.x + 1.4;
-      ctx.fillRect(x0, y - 0.55, edge(y) - 2.4 - x0, 1.1);
-    });
-  }
-
-  function drawShelf(ctx, size, p) {
-    const dpr = ctx.canvas.width / size;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    ctx.setTransform(dpr * size / 100, 0, 0, dpr * size / 100, 0, 0);
-
-    if (p > 0.0001) {
-      ctx.globalAlpha = clamp((p - 0.15) / 0.6);
-      ctx.fillStyle = COLORS.main;
-      ctx.beginPath(); ctx.roundRect(8, 89.4, 84, 2.6, 1.3); ctx.fill();
-      ctx.beginPath(); ctx.roundRect(8.5, 80, 2.4, 10, 1.2); ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-
-    BOOKS.forEach((b) => {
-      const index = ASSEMBLE.length - 1 - ASSEMBLE.indexOf(b.name);
-      const e = smooth(clamp((p - index * STAGGER) / SPAN));
-      const inB = b.tilt ? pivot(b, b.x + b.w, b.y + b.h, b.x + b.w, b.y + b.h, b.tilt) : { dx: 0, dy: 0, angle: 0 };
-      const on = SHELF[b.name];
-      const dx = lerp(inB.dx, on.dx, e), dy = lerp(inB.dy, on.dy, e), angle = lerp(inB.angle, on.angle, e);
-
-      ctx.save();
-      ctx.translate(b.cx + dx, b.cy + dy);
-      ctx.rotate(angle * Math.PI / 180);
-      ctx.translate(-b.cx, -b.cy);
-
-      const radius = b.kind === 'endOn' ? lerp(b.spine, 1.2, e) : 1.2;
-      ctx.fillStyle = b.today ? COLORS.today : COLORS.main;
-      bodyPath(ctx, b, 1.2, radius);
-      ctx.fill();
-
-      ctx.fillStyle = COLORS.cut;
-      if (b.kind === 'upright') bands(ctx, b);
-      else if (b.kind === 'lying') [b.x + 2.8, b.x + 4.7, b.x + b.w - 3.6].forEach((x) => ctx.fillRect(x, b.y + 1.1, 1.1, b.h - 2.2));
-      else {
-        ctx.globalAlpha = 1 - e; pages(ctx, b, radius);
-        ctx.globalAlpha = e; bands(ctx, b);
-        ctx.globalAlpha = 1;
-      }
-      ctx.restore();
-    });
+    svg.classList.toggle('is-alive', p >= 0.999);
   }
 
   // ---------------------------------------------------------------- scenes
@@ -229,8 +146,7 @@
 
   // 1 · Opening
   const open = document.querySelector('[data-scene="open"]');
-  const canvas = document.querySelector('[data-open-mark]');
-  const ctx = canvas && canvas.getContext('2d');
+  const mascot = document.querySelector('[data-open-mark]');
   const intro = document.querySelector('[data-open-intro]');
   const copy = document.querySelector('[data-open-copy]');
   const hint = document.querySelector('[data-open-hint]');
@@ -238,10 +154,10 @@
 
   function layoutOpen() {
     if (!open) return;
-    const S = Math.round(Math.min(vp.h * 0.6, vp.w * 0.86, 560));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = S * dpr; canvas.height = S * dpr;
-    canvas.style.width = S + 'px'; canvas.style.height = S + 'px';
+    // The parts wait outside the mascot's box; keep the box small enough
+    // for them to stay on screen.
+    const S = Math.round(Math.min(vp.h * 0.5, vp.w * 0.62, 460));
+    mascot.style.width = S + 'px'; mascot.style.height = S + 'px';
     const m = Math.round(clamp(vp.h * 0.17, 92, 150));
     const gap = 18;
     const hc = copy.offsetHeight;
@@ -254,13 +170,13 @@
 
   function renderOpen(p) {
     if (!open) return;
-    const build = smooth(range(p, 0.02, 0.5));       // shelf → B
-    const shrink = smooth(range(p, 0.5, 0.8));       // B moves up and shrinks
+    const build = range(p, 0.02, 0.5);               // parts → mascot
+    const shrink = smooth(range(p, 0.5, 0.8));       // mascot moves up and shrinks
     const reveal = smooth(range(p, 0.62, 0.9));      // copy comes in
-    drawShelf(ctx, geo.S, 1 - build);
+    drawMascot(mascot, build);
     const k = lerp(1, geo.m / geo.S, shrink);
     const cy = lerp(geo.startY, geo.endY, shrink);
-    canvas.style.transform = `translate(${vp.w / 2 - geo.S / 2}px, ${cy - geo.S / 2}px) scale(${k})`;
+    mascot.style.transform = `translate(${vp.w / 2 - geo.S / 2}px, ${cy - geo.S / 2}px) scale(${k})`;
     intro.style.opacity = 1 - range(build, 0, 0.45);
     intro.style.transform = `translateY(${-24 * range(build, 0, 0.45)}px)`;
     copy.style.opacity = reveal;
@@ -280,6 +196,7 @@
   const check = document.querySelector('[data-day-check]');
   const count = document.querySelector('[data-day-count]');
   const week = document.querySelector('[data-day-week]');
+  const dayMascot = document.querySelector('[data-day-mascot]');
   let lastStep = -1, lastFilled = -1;
 
   function buildWeek() {
@@ -333,6 +250,7 @@
     if (filled !== lastFilled) {
       [...week.children].forEach((d, i) => d.classList.toggle('is-on', i < filled));
       count.textContent = filled;
+      dayMascot && dayMascot.classList.toggle('is-on', filled === 7);
       lastFilled = filled;
     }
   }
@@ -344,7 +262,7 @@
   const phone = document.querySelector('[data-feat-phone]');
   const glow = document.querySelector('[data-feat-glow]');
   const pill = document.querySelector('[data-feat-pill]');
-  const TINTS = { gold: 'rgba(217,179,106,.22)', sage: 'rgba(125,196,168,.22)', blue: 'rgba(143,195,221,.22)' };
+  const TINTS = { gold: 'rgba(217,179,106,.22)', green: 'rgba(69,208,46,.18)', blue: 'rgba(143,195,221,.22)' };
   let lastChapter = -1;
 
   function renderFeat(p) {
@@ -358,7 +276,7 @@
     if (best !== lastChapter) {
       chapters.forEach((c, i) => c.classList.toggle('is-on', i === best));
       screens.forEach((s, i) => s.classList.toggle('is-on', i === best));
-      glow.style.setProperty('--tint', TINTS[chapters[best].dataset.tint] || TINTS.sage);
+      glow.style.setProperty('--tint', TINTS[chapters[best].dataset.tint] || TINTS.green);
       pill.classList.toggle('is-on', best === 0);
       lastChapter = best;
     }

@@ -1,2 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#7DC4A8"/><g transform="translate(50 50) scale(.86) translate(-48 -50)"><mask id="k24" maskUnits="userSpaceOnUse" x="-60" y="-60" width="220" height="220"><rect x="-60" y="-60" width="220" height="220" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="0" stroke-linejoin="round"><rect x="23.1" y="14.8" width="8.8" height="1.1"/><rect x="23.1" y="16.7" width="8.8" height="1.1"/><rect x="23.1" y="84.4" width="8.8" height="1.1"/></g></mask><g mask="url(#k24)"><path d="M23.2 12 H31.8 A1.2 1.2 0 0 1 33 13.2 V86.8 A1.2 1.2 0 0 1 31.8 88 H23.2 A1.2 1.2 0 0 1 22 86.8 V13.2 A1.2 1.2 0 0 1 23.2 12 Z" fill="#0B0D10"/></g><mask id="k25" maskUnits="userSpaceOnUse" x="-60" y="-60" width="220" height="220"><rect x="-60" y="-60" width="220" height="220" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="0" stroke-linejoin="round"><rect x="37.8" y="13.1" width="1.1" height="6.8"/><rect x="39.7" y="13.1" width="1.1" height="6.8"/><rect x="53" y="13.1" width="1.1" height="6.8"/></g></mask><g mask="url(#k25)"><path d="M36.2 12 H55.4 A1.2 1.2 0 0 1 56.6 13.2 V19.8 A1.2 1.2 0 0 1 55.4 21 H36.2 A1.2 1.2 0 0 1 35 19.8 V13.2 A1.2 1.2 0 0 1 36.2 12 Z" fill="#0B0D10"/></g><g transform="translate(62.94 27.66) rotate(-4) scale(1) translate(-64 -27.3)"><mask id="k26" maskUnits="userSpaceOnUse" x="-60" y="-60" width="220" height="220"><rect x="-60" y="-60" width="220" height="220" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="0" stroke-linejoin="round"><g opacity="1"><rect x="60.8" y="19.1" width="5.4" height="1.1" rx="0.55"/><rect x="60.8" y="26.75" width="5.4" height="1.1" rx="0.55"/><rect x="60.8" y="34.4" width="5.4" height="1.1" rx="0.55"/></g></g></mask><g mask="url(#k26)"><path d="M60.6 12 H62.2 A6.4 6.4 0 0 1 68.6 18.4 V36.2 A6.4 6.4 0 0 1 62.2 42.6 H60.6 A1.2 1.2 0 0 1 59.4 41.4 V13.2 A1.2 1.2 0 0 1 60.6 12 Z" fill="#0B0D10"/></g></g><mask id="k27" maskUnits="userSpaceOnUse" x="-60" y="-60" width="220" height="220"><rect x="-60" y="-60" width="220" height="220" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="0" stroke-linejoin="round"><rect x="37.8" y="45.1" width="1.1" height="6.8"/><rect x="39.7" y="45.1" width="1.1" height="6.8"/><rect x="57.4" y="45.1" width="1.1" height="6.8"/></g></mask><g mask="url(#k27)"><path d="M36.2 44 H59.8 A1.2 1.2 0 0 1 61 45.2 V51.8 A1.2 1.2 0 0 1 59.8 53 H36.2 A1.2 1.2 0 0 1 35 51.8 V45.2 A1.2 1.2 0 0 1 36.2 44 Z" fill="#0B0D10"/></g><mask id="k28" maskUnits="userSpaceOnUse" x="-60" y="-60" width="220" height="220"><rect x="-60" y="-60" width="220" height="220" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="0" stroke-linejoin="round"><g opacity="1"><rect x="63.8" y="54.9" width="7.2" height="1.1" rx="0.55"/><rect x="63.8" y="65.75" width="7.2" height="1.1" rx="0.55"/><rect x="63.8" y="76.6" width="7.2" height="1.1" rx="0.55"/></g></g></mask><g mask="url(#k28)"><path d="M63.6 44.6 H65.8 A7.6 7.6 0 0 1 73.4 52.2 V80.4 A7.6 7.6 0 0 1 65.8 88 H63.6 A1.2 1.2 0 0 1 62.4 86.8 V45.8 A1.2 1.2 0 0 1 63.6 44.6 Z" fill="#0B0D10"/></g><mask id="k29" maskUnits="userSpaceOnUse" x="-60" y="-60" width="220" height="220"><rect x="-60" y="-60" width="220" height="220" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="0" stroke-linejoin="round"><rect x="37.8" y="80.1" width="1.1" height="6.8"/><rect x="39.7" y="80.1" width="1.1" height="6.8"/><rect x="57.4" y="80.1" width="1.1" height="6.8"/></g></mask><g mask="url(#k29)"><path d="M36.2 79 H59.8 A1.2 1.2 0 0 1 61 80.2 V86.8 A1.2 1.2 0 0 1 59.8 88 H36.2 A1.2 1.2 0 0 1 35 86.8 V80.2 A1.2 1.2 0 0 1 36.2 79 Z" fill="#0B0D10"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><clipPath id="r"><rect width="1024" height="1024" rx="230"/></clipPath><g clip-path="url(#r)">
+<rect width="1024" height="1024" fill="#45D02E"/>
+<path d="M0 0 H808 V64 C560 76 300 92 0 124 Z" fill="#6EE03C"/>
+<rect x="58" y="34" width="250" height="26" rx="13" fill="#8EEA62" transform="rotate(-5 183 47)"/>
+<circle cx="345" cy="30" r="13" fill="#8EEA62"/>
+<path d="M0 1024 V922 C260 896 560 892 808 906 V1024 Z" fill="#2FB03A"/>
+<rect x="842" y="0" width="182" height="1024" fill="#1F8F3A"/>
+<clipPath id="pg"><rect x="-300" y="30" width="1292" height="964" rx="200"/></clipPath>
+<g clip-path="url(#pg)">
+<rect x="842" y="0" width="150" height="1024" fill="#FFF7E8"/>
+<rect x="870" y="0" width="4" height="1024" fill="#E2D2B4"/>
+<rect x="894" y="0" width="4" height="1024" fill="#EFE2C9"/>
+<rect x="916" y="0" width="4" height="1024" fill="#E2D2B4"/>
+<rect x="936" y="0" width="4" height="1024" fill="#EFE2C9"/>
+<rect x="954" y="0" width="4" height="1024" fill="#E2D2B4"/>
+<rect x="970" y="0" width="4" height="1024" fill="#EFE2C9"/>
+<rect x="842" y="0" width="30" height="1024" fill="#EFE2C9"/>
+<rect x="984" y="0" width="8" height="1024" fill="#E2D2B4"/>
+<path d="M968 0 H986 V318 L968 300 Z" fill="#E2D2B4"/>
+</g>
+<rect x="808" y="0" width="40" height="1024" fill="#2FA62A"/>
+<rect x="808" y="0" width="10" height="1024" fill="#2FB03A"/>
+<rect x="826" y="0" width="6" height="1024" fill="#6EE03C" opacity="0.8"/>
+<path d="M884 -10 H968 V300 L926 262 L884 300 Z" fill="#1C5240"/>
+<path d="M884 -10 H902 V284 L884 300 Z" fill="#123A2D"/>
+<rect x="944" y="-10" width="8" height="282" fill="#2A6B55"/>
+<g transform="translate(-28 0)">
+<polygon points="234.6,304.9 396.2,322.9 399.8,273.1 237.4,267.1" fill="#17201B"/><circle cx="236" cy="286" r="19" fill="#17201B"/><circle cx="398" cy="298" r="25" fill="#17201B"/>
+<polygon points="701.3,197.6 549.9,229.8 562.1,278.2 710.7,234.4" fill="#17201B"/><circle cx="706" cy="216" r="19" fill="#17201B"/><circle cx="556" cy="254" r="25" fill="#17201B"/>
+<ellipse cx="322" cy="462" rx="96" ry="122" fill="#17201B"/>
+<ellipse cx="351" cy="416" rx="32" ry="35" fill="#FFFFFF"/>
+<circle cx="289" cy="501" r="12" fill="#FFFFFF"/>
+<ellipse cx="628" cy="458" rx="92" ry="122" fill="#17201B"/>
+<ellipse cx="656" cy="412" rx="30" ry="33" fill="#FFFFFF"/>
+<circle cx="597" cy="497" r="11" fill="#FFFFFF"/>
+<clipPath id="boca"><path d="M342 646 Q475 690 606 634 Q628 632 624 656 Q610 790 475 796 Q340 790 326 662 Q324 642 342 646 Z"/></clipPath>
+<path d="M342 646 Q475 690 606 634 Q628 632 624 656 Q610 790 475 796 Q340 790 326 662 Q324 642 342 646 Z" fill="#17201B"/>
+<g clip-path="url(#boca)"><ellipse cx="480" cy="806" rx="104" ry="64" fill="#FF8D8D"/><ellipse cx="480" cy="824" rx="104" ry="48" fill="#F2707A"/></g>
+</g>
 </g></svg>
