@@ -65,6 +65,7 @@
     'cta.title2': 'Tomorrow already counts.',
     'cta.body': 'BrainGym is on the App Store. Free to download on iPhone.',
     'cta.button': 'Get it free on iPhone', 'cta.sub': 'On the App Store',
+    'motion.still': 'Rather keep it still? See the static version', 'motion.anim': 'Want the motion? See the animated version',
     'footer.privacy': 'Privacy', 'footer.terms': 'Terms of Use', 'footer.contact': 'Contact', 'footer.made': 'Made in Brazil',
   };
   const PT = {};
@@ -335,10 +336,11 @@
     const photo = $('[data-photo]', card), check = $('[data-check]', card), flash = $('[data-flash]', card);
     const count = $('[data-odo-count]', card), days = $('.card__days .mask > span', card);
     const discs = $$('.day', card), fills = $$('.day__fill', card);
-    const clock = $('[data-odo-clock]', sec), line = $('.s-day__line', sec), grow = $('[data-grow="white"]', sec);
+    const clockA = $('[data-clock-a]', sec), clockB = $('[data-clock-b]', sec), line = $('.s-day__line', sec), grow = $('[data-grow="white"]', sec);
 
     safe(() => m.seek('open', 'notice'));
-    odoBuild(time, '07:40'); odoBuild(count, '0'); odoBuild(clock, '23:59');
+    odoBuild(time, '07:40'); odoBuild(count, '0');
+    gsap.set(clockB, { yPercent: 110 });
     timer.textContent = '25:00';
     const sT = split(title, 'words');
     const sS = steps.map((li) => [...split($('h3', li), 'lines').lines, ...split($('.t-body', li), 'lines').lines]);
@@ -364,7 +366,9 @@
     tl.to(head, { y: () => (wide ? 100 : 86) - head.offsetTop - title.offsetTop * hs, scale: hs, duration: 5, ease: 'bg.out' }, 6);
     tl.fromTo(card, { y: () => svh() * 1.1, rotation: 4 }, { y: 0, rotation: 0, duration: 5, ease: 'bg.out' }, 6);
     const foot = memo('dayFoot', () => {
-      const s = wide ? 0.42 : 0.38;
+      // The same size beside the card as before the night mascot shrank.
+      const W = stage.clientWidth, H = svh();
+      const s = (wide ? 0.42 : 0.38) * (wide ? Math.min(H * 0.58, W * 0.46, 520) : Math.min(H * 0.44, W * 0.82)) / box.offsetHeight;
       const fx = card.offsetLeft + (wide ? card.offsetWidth * 0.02 : card.offsetWidth * 0.04), fy = card.offsetTop + card.offsetHeight + 4;
       return { x: fx - (box.offsetLeft + box.offsetWidth * FEET.x), y: fy - (box.offsetTop + box.offsetHeight * FEET.y), s };
     });
@@ -433,15 +437,14 @@
     OUT(tl, time, 66, 2, 0);
     tl.to(card, { y: () => stage.clientHeight - card.offsetTop + 80, rotation: 8, duration: 4, ease: 'power2.in' }, 66)
       .to(box, { x: 0, y: 0, scale: 1, duration: 6, ease: 'bg.out' }, 66);
-    IN(tl, clock, 67, 4, 0);
+    IN(tl, clockA, 67, 4, 0);
 
-    // 72–94: the book opens. 23:59 rolls to 00:00 on its cue.
+    // 72–94: the book opens. On its cue the whole time turns over, 23:59 up
+    // and out and 00:00 in from below, so it never reads as loose digits.
     m.build('open', { into: tl, at: 72, span: 22 });
     const at = (l) => 72 + 22 * m.progressOf('open', l);
-    odoTo(tl, clock, '23:59', '00:00', at('clock'), 1.4, 0.12);
-    // Once the cover swings, the giant 00:00 steps back: half-hidden behind
-    // the open book its zeros only read as dark blots.
-    tl.to(clock, { autoAlpha: 0, scale: 0.92, duration: 2.4, ease: 'power2.in' }, at('swing'));
+    tl.fromTo(clockA, { yPercent: 0 }, { yPercent: -110, duration: 1.4, ease: 'power3.inOut', immediateRender: false }, at('clock'))
+      .fromTo(clockB, { yPercent: 110 }, { yPercent: 0, duration: 1.4, ease: 'power3.inOut', immediateRender: false }, at('clock'));
     IN(tl, sN.words, at('laugh'), 2.4, 0.3);
 
     // 94–100: the white page grows into the next scene.
@@ -656,7 +659,7 @@
   function sceneEnd(wide) {
     const sec = $('[data-scene="end"]'), inner = $('.s-end__inner', sec), m = M.end, box = m.box;
     const words = $$('.l1 .w', sec), l2 = $('.l2', sec), body = $('.s-end__foot .t-body', sec);
-    const btn = $('[data-end-button]', sec), sub = $('.s-end__sub', sec);
+    const btn = $('[data-end-button]', sec), sub = $('.s-end__sub', sec), motion = $('[data-motion-toggle]', sec);
     safe(() => m.seek('close', 'start'));
     const sW = words.map((w) => split(w, 'chars')), s2 = split(l2, 'words'), sB = split(body, 'lines');
     gsap.set(box, { transformOrigin: '50.9% 97.8%' });
@@ -679,7 +682,7 @@
       .to(box, { y: () => seat().y, duration: h, ease: 'power2.in' }, air + h);
     IN(tl, s2.words, 50, 10, 1.2);
     IN(tl, sB.lines, 70, 10, 1.5);
-    tl.fromTo([btn, sub], { yPercent: 130 }, { yPercent: 0, duration: 10, stagger: 4, ease: 'power4.out' }, 76);
+    tl.fromTo([btn, sub, motion], { yPercent: 130 }, { yPercent: 0, duration: 10, stagger: 4, ease: 'power4.out' }, 76);
 
     ScrollTrigger.create({
       trigger: sec, start: 'top 20%', once: true,
@@ -712,7 +715,6 @@
         const cheer = $('.s-day__cheer'); if (cheer && !c.contains(cheer)) c.appendChild(cheer);
       }
     });
-    odoBuild($('[data-odo-clock]'), '00:00');
     safe(() => M.day.seek('open', 'celebrate'));
 
     const slot = $('[data-feat-slot]'); if (slot && M.feat.box.parentElement !== slot) slot.appendChild(M.feat.box);
@@ -855,6 +857,39 @@
     kick(); run();
   }
 
+  // ----------------------------------------------------------------- motion
+
+  // The switch at the end: stores the choice and reloads into the other
+  // version, landing back on the switch. The head script reads the choice
+  // before first paint, so the still version never flashes the animated one.
+  const MKEY = 'braingym.motion', JUMP = 'braingym.motionJump';
+  function motionInit() {
+    const btn = $('[data-motion-toggle]');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      try { localStorage.setItem(MKEY, RM ? 'on' : 'off'); sessionStorage.setItem(JUMP, '1'); } catch (_) {}
+      location.replace(location.pathname + location.search);
+    });
+  }
+  function motionArrive() {
+    let jump = false;
+    try { jump = !!sessionStorage.getItem(JUMP); sessionStorage.removeItem(JUMP); } catch (_) {}
+    if (!jump) return false;
+    // Back on the switch, with the end scene finished around it.
+    const land = () => {
+      const el = $('[data-motion-toggle]');
+      let y = Math.max(0, el.getBoundingClientRect().top + getY() - innerHeight * 0.6);
+      if (!RM && S.end) y = Math.min(Math.max(y, S.end.end), ScrollTrigger.maxScroll(scroller));
+      setY(Math.round(y));
+      if (!RM && window.ScrollTrigger) {
+        ScrollTrigger.update();
+        ScrollTrigger.getAll().forEach((st) => { const t = st.getTween && st.getTween(); if (t) t.progress(1); });
+      }
+    };
+    requestAnimationFrame(land);
+    return true;
+  }
+
   // ------------------------------------------------------------------- menu
 
   function menuInit() {
@@ -923,7 +958,7 @@
     if (!window.gsap || !window.ScrollTrigger || !window.SplitText) {
       // No animation library: show the still version.
       RM = true; root.classList.add('rm');
-      applyLang(saved); root.classList.add('ready'); menuInit(); anchorsInit(); navClip();
+      applyLang(saved); root.classList.add('ready'); menuInit(); anchorsInit(); navClip(); motionInit(); motionArrive();
       return;
     }
     gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, MorphSVGPlugin);
@@ -962,9 +997,12 @@
     addEventListener('resize', onResize);
     ScrollTrigger.refresh();
     navClip();
-    // Arriving with #section in the address: land on its content.
+    motionInit();
+    // Arriving from the motion switch, or with #section in the address:
+    // land on it.
     const hash = location.hash.slice(1);
-    if (ANCHOR[hash] && !DEBUG) requestAnimationFrame(() => goTo(hash, false));
+    if (motionArrive()) { /* landed on the switch */ }
+    else if (ANCHOR[hash] && !DEBUG) requestAnimationFrame(() => goTo(hash, false));
     // At the top, the mascot says hello from its seat.
     else if (!RM && getY() < 8) setTimeout(() => { if (getY() < 8) safe(() => M.open.wave({ times: 2 })); }, 700);
     if (DEBUG) {

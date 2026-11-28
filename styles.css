@@ -287,20 +287,26 @@ em {
 .odo__c > span { display: block; height: 1em; }
 .odo__s { display: inline-block; width: .22em; text-align: center; }
 
+/* The night: the clock sits whole above the mascot (never behind it). */
+.s-day__stage { --nmh: min(46svh, 40vw, 440px); --nck: clamp(3.5rem, 9svh, 6rem); --nlift: calc(var(--nck) * .6); }
 .s-day__clock {
-  position: absolute; inset: 0; z-index: 2; margin: 0;
-  display: grid; place-items: center; color: var(--black); pointer-events: none;
+  position: absolute; left: 0; right: 0; z-index: 2; margin: 0;
+  top: calc(50% - var(--nmh) / 2 + var(--nlift) - var(--nck) - 20px);
+  display: flex; justify-content: center; color: var(--black); pointer-events: none;
+  font: 400 var(--nck)/1 var(--display); letter-spacing: .01em; font-variant-numeric: tabular-nums;
 }
-.s-day__clock .odo { line-height: 1; }
+.mask.s-day__clockwin { display: inline-grid; }
+.s-day__clockwin > span { grid-area: 1 / 1; }
+.rm [data-clock-a], .no-js [data-clock-a] { display: none; }
 .s-day__mascot {
-  --mh: min(58svh, 46vw, 520px);
+  --mh: var(--nmh);
   height: var(--mh); width: calc(var(--mh) * 440 / 450);
-  left: calc(50% - var(--mh) * 220 / 450); top: calc(50% - var(--mh) / 2);
+  left: calc(50% - var(--mh) * 220 / 450); top: calc(50% - var(--mh) / 2 + var(--nlift));
   z-index: 4; transform-origin: 50.9% 97.8%;
 }
 .s-day__line {
   position: absolute; z-index: 9; left: var(--m); right: var(--m);
-  top: calc(50% + min(58svh, 46vw, 520px) / 2 + 12px); text-align: center; color: var(--black);
+  top: calc(50% + var(--nmh) / 2 + var(--nlift) + 12px); text-align: center; color: var(--black);
 }
 
 /* ---------- Phone ---------- */
@@ -412,6 +418,10 @@ em {
 .s-end__foot { grid-column: 1 / 7; margin-top: 40px; }
 .s-end__foot .t-body { margin-bottom: 32px; }
 .s-end__cta { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+/* Animated or still: the visitor picks, at the end of the page. */
+.s-end__motion { margin-top: 36px; }
+.s-end__motion button { appearance: none; border: 0; background: none; cursor: pointer; text-align: left; }
+.rm .motion--still, html:not(.rm) .motion--anim, .no-js .s-end__motion { display: none; }
 
 /* ---------- 6 · Footer ---------- */
 
@@ -447,8 +457,7 @@ em {
   .s-day__text { grid-column: 1 / -1; grid-row: 2; align-self: start; margin-top: 28px; }
   .s-day__time { margin-bottom: 8px; }
   .s-day__step h3 { margin-bottom: 8px; }
-  .s-day__mascot { --mh: min(44svh, 82vw); }
-  .s-day__line { top: calc(50% + min(44svh, 82vw) / 2 + 12px); }
+  .s-day__stage { --nmh: min(38svh, 74vw); }
 
   .s-feat__layer { display: none; }
   .chapter { min-height: 0; padding: 88px var(--m) 72px; row-gap: 40px; }
@@ -525,7 +534,7 @@ em {
 .rm .s-day__stage > .card, .no-js .s-day__stage > .card { display: none; }
 .rm .s-day__night, .no-js .s-day__night { display: grid; justify-items: center; position: relative; padding-top: 160px; }
 .rm .s-day__clock, .no-js .s-day__clock { position: static; grid-area: 1 / 1; }
-.rm .s-day__mascot, .no-js .s-day__mascot { position: relative; grid-area: 2 / 1; left: auto; top: auto; margin-top: -48px; }
+.rm .s-day__mascot, .no-js .s-day__mascot { position: relative; grid-area: 2 / 1; left: auto; top: auto; margin-top: 24px; }
 .rm .s-day__line, .no-js .s-day__line { position: static; grid-area: 3 / 1; margin-top: 24px; }
 .rm .s-day__step:last-child .card .card__streak::after { content: ""; }
 .rm .s-day__cheer { display: block; position: absolute; width: 112px; height: auto; left: -48px; bottom: -28px; z-index: 3; }

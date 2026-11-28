@@ -17,14 +17,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=53" />
+  <link rel="stylesheet" href="/styles.css?v=54" />
   <script>
     // Before first paint: mark JS and reduced motion so the CSS can hold the
     // animated states and nothing flashes in its final place first.
     (function (d) {
       var c = d.documentElement.classList;
       c.remove('no-js'); c.add('js');
-      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) c.add('rm');
+      // The visitor's own choice (the switch at the end of the page) wins
+      // over the system setting.
+      var pref = null; try { pref = localStorage.getItem('braingym.motion'); } catch (e) {}
+      if (pref === 'off' || (pref !== 'on' && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) c.add('rm');
+      try { if (sessionStorage.getItem('braingym.motionJump')) history.scrollRestoration = 'manual'; } catch (e) {}
       if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
         window.__bgErrors = [];
         window.addEventListener('error', function (e) { window.__bgErrors.push(String(e.message) + ' @ ' + (e.filename || '') + ':' + (e.lineno || '')); });
@@ -37,7 +41,7 @@
   <script src="/assets/vendor/gsap/MorphSVGPlugin.min.js" defer></script>
   <script src="/assets/vendor/gsap/SplitText.min.js" defer></script>
   <script src="/assets/js/mascot.js?v=1" defer></script>
-  <script src="/script.js?v=54" defer></script>
+  <script src="/script.js?v=55" defer></script>
 </head>
 <body class="on-black">
   <a class="skip" href="#como-funciona" data-i18n="open.skip">Pular a abertura</a>
@@ -160,7 +164,7 @@
 
         <img class="s-day__cheer" src="/assets/brand/mascot/comemorando.svg" alt="" width="440" height="450" decoding="async" aria-hidden="true" />
         <div class="s-day__night">
-          <p class="t-mega s-day__clock" aria-hidden="true"><span class="mask"><span class="odo" data-odo-clock></span></span></p>
+          <p class="s-day__clock" aria-hidden="true"><span class="mask s-day__clockwin"><span data-clock-a>23:59</span><span data-clock-b>00:00</span></span></p>
           <span class="sr-only" data-i18n="night.clock">00:00</span>
           <div class="s-day__mascot mbox" data-mascot="day"></div>
           <noscript><img class="s-day__mascot mbox" src="/assets/brand/mascot/comemorando.svg" alt="" width="440" height="450" /></noscript>
@@ -296,6 +300,7 @@
             <span class="mask mask--pad"><a class="btn btn--lg" href="https://apps.apple.com/app/id6834921239" target="_blank" rel="noopener" data-store data-end-button data-i18n="cta.button">Baixar grátis no iPhone</a></span>
             <span class="mask"><span class="t-small s-end__sub" data-i18n="cta.sub">Na App Store</span></span>
           </div>
+          <p class="s-end__motion"><span class="mask mask--pad"><button type="button" class="link link--arrow" data-motion-toggle><span class="motion--still" data-i18n="motion.still">Prefere sem animação? Ver a versão estática</span><span class="motion--anim" data-i18n="motion.anim">Quer ver com movimento? Ver a versão animada</span></button></span></p>
         </div>
       </div>
     </section>
