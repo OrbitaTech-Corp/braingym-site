@@ -45,6 +45,21 @@
     onScroll();
   }
 
+  // The text is cut a little under the nav, so nothing passes behind it.
+  const bar = document.querySelector('.nav__bar'), page = document.querySelector('.legal');
+  if (bar && page) {
+    let queued = false;
+    const clip = () => {
+      queued = false;
+      const cut = Math.round(bar.getBoundingClientRect().bottom + 12 - page.getBoundingClientRect().top);
+      page.style.clipPath = `inset(${cut}px -100vw -100vh -100vw)`;
+    };
+    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(clip); } };
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', ask);
+    clip();
+  }
+
   const year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 })();

@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=52" />
+  <link rel="stylesheet" href="/styles.css?v=53" />
   <script>
     // Before first paint: mark JS and reduced motion so the CSS can hold the
     // animated states and nothing flashes in its final place first.
@@ -37,7 +37,7 @@
   <script src="/assets/vendor/gsap/MorphSVGPlugin.min.js" defer></script>
   <script src="/assets/vendor/gsap/SplitText.min.js" defer></script>
   <script src="/assets/js/mascot.js?v=1" defer></script>
-  <script src="/script.js?v=53" defer></script>
+  <script src="/script.js?v=54" defer></script>
 </head>
 <body class="on-black">
   <a class="skip" href="#como-funciona" data-i18n="open.skip">Pular a abertura</a>
@@ -83,8 +83,9 @@
   </div>
 
   <main id="main">
-    <!-- 1 · Opening (black → green). The mascot puts itself together, sits on
-         the title, then dives at the camera until its cover is the green. -->
+    <!-- 1 · Opening (black → green). It opens built, the mascot sitting on the
+         title; scrolling sends the copy out and the mascot dives at the
+         camera until its cover is the green. -->
     <section class="s-open" data-scene="open" aria-labelledby="hero-title">
       <div class="s-open__stage stage">
         <div class="s-open__mascot mbox" data-mascot="open"></div>
@@ -102,7 +103,6 @@
             </div>
           </div>
         </div>
-        <p class="s-open__hint t-label" aria-hidden="true"><span class="mask"><span><span data-i18n="open.hint">Role para montar</span></span></span><i></i></p>
         <div class="grow grow--green" data-grow="green" aria-hidden="true"></div>
       </div>
     </section>

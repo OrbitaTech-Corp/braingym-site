@@ -213,18 +213,6 @@ em {
 .s-open__aside { margin-top: 32px; max-width: 36em; }
 .s-open__lead { margin-bottom: 32px; }
 .actions { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
-.s-open__hint {
-  position: absolute; left: 0; right: 0; bottom: 28px; z-index: 3;
-  display: flex; flex-direction: column; align-items: center; gap: 14px; color: var(--white);
-}
-.s-open__hint [data-i18n] { display: inline-block; }
-.s-open__hint i { display: block; width: 2px; height: 40px; background: var(--green); animation: hint 1.8s cubic-bezier(.7, 0, .3, 1) infinite; }
-@keyframes hint {
-  0% { transform: scaleY(0); transform-origin: 50% 0; }
-  50% { transform: scaleY(1); transform-origin: 50% 0; }
-  50.01% { transform: scaleY(1); transform-origin: 50% 100%; }
-  100% { transform: scaleY(0); transform-origin: 50% 100%; }
-}
 
 /* Wide screens: "CONTA." steps to the right edge and the lead sits in the
    space it leaves under "CADA DIA". */
@@ -511,7 +499,7 @@ em {
    phone's), so there is still no straight cut. */
 
 .rm .stage, .no-js .stage { height: auto; min-height: 100vh; min-height: 100svh; overflow: visible; }
-.rm .s-open__hint, .no-js .s-open__hint, .rm .skip, .no-js .skip { display: none; }
+.rm .skip, .no-js .skip { display: none; }
 .rm .grow, .no-js .grow { display: none; }
 .rm .s-open__stage, .no-js .s-open__stage { padding-bottom: 120px; }
 .no-js .s-open__mascot { --mh: min(30svh, 22vw, 260px); left: auto; right: var(--m); top: 14%; }

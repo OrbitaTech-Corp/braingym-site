@@ -1,7 +1,8 @@
 // BrainGym · landing.
 // Five scenes driven by GSAP ScrollTrigger, telling one study day:
-//   1 opening (black → green: the mascot assembles, sits on the title, dives
-//     at the camera and its cover becomes the green),
+//   1 opening (black → green: the page opens built, the mascot sitting on the
+//     title; scrolling sends the copy out, the mascot dives at the camera and
+//     its cover becomes the green),
 //   2 one day at a time (07:40 study, 08:05 photo, 23:59 streak, then 00:00:
 //     the book opens and its white page becomes the white),
 //   3 features (a phone that changes screen, then goes dark and its frame
@@ -31,7 +32,6 @@
     'open.skip': 'Skip the intro',
     'nav.how': 'How it works', 'nav.features': 'Features', 'nav.pro': 'PRO', 'nav.download': 'Get the app',
     'menu.open': 'Menu', 'menu.close': 'Close',
-    'open.hint': 'Scroll to build it',
     'hero.title1': 'Every day', 'hero.title2': 'counts.',
     'hero.lead': 'Study, check in with a photo and watch your streak grow. With friends alongside, it gets a lot harder to stop.',
     'hero.cta': 'Get it free', 'hero.how': 'See how it works',
@@ -89,6 +89,12 @@
     doc.title = meta.title;
     try { localStorage.setItem(KEY, lang); } catch (_) {}
     $$('[data-week]').forEach(buildWeek);
+    // App screens in the page's language (…-2d.webp / …-2d-en.webp). They
+    // load lazily, so only the chosen set is ever fetched.
+    $$('img[src^="/assets/app/"]').forEach((img) => {
+      const src = img.getAttribute('src'), next = src.replace(/-2d(-en)?\.webp/, lang === 'en' ? '-2d-en.webp' : '-2d.webp');
+      if (next !== src) img.setAttribute('src', next);
+    });
   }
 
   const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#161A18" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -272,63 +278,51 @@
   const S = {}; // scene triggers by name, for ?scene= and language swaps
 
   // 1 · Opening ------------------------------------------------------------
+  // The page opens already built: the title, the lead, the buttons and the
+  // mascot sitting on "CONTA.". Scrolling takes it apart: the copy goes up
+  // and out, the mascot hops to the middle and dives at the camera.
   function sceneOpen(wide) {
     const sec = $('[data-scene="open"]'), stage = $('.s-open__stage', sec), m = M.open, box = m.box;
     const l1 = $('.l1', sec), l2 = $('.l2', sec), lead = $('.s-open__lead', sec);
     const acts = $$('.actions > .mask > *', sec);
-    const hintIn = $('.s-open__hint .mask > span', sec), hintTx = $('[data-i18n="open.hint"]', sec), hintLine = $('.s-open__hint i', sec);
     const grow = $('[data-grow="green"]', sec);
-    safe(() => m.seek('assemble', 'start'));
+    safe(() => m.seek('assemble', 'alive'));
     const s1 = split(l1, 'chars'), s2 = split(l2, 'chars'), sl = split(lead, 'lines');
     gsap.set(box, { transformOrigin: '50.9% 97.8%' });
+
+    const lastL1 = () => $$('.ln', l1).pop() || l1;
+    const seat = memo('openSeat', () => seatOn(l2, wide ? l1 : lastL1(), stage, box, stage.clientWidth - 8));
+    const peak = () => Math.min(0, seat().y) - svh() * 0.14;
 
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: sec, start: 'top top', end: () => '+=' + svh() * (wide ? 3.2 : 2.6),
+        trigger: sec, start: 'top top', end: () => '+=' + svh() * (wide ? 1.7 : 1.4),
         pin: stage, scrub: SCRUB, anticipatePin: 1, invalidateOnRefresh: true,
         onToggle: (st) => live(m, st.isActive),
       },
     });
     S.open = tl.scrollTrigger;
-    gsap.fromTo(hintIn, { yPercent: 130 }, { yPercent: 0, duration: 0.7, delay: 0.6, ease: 'power4.out' });
 
-    tl.fromTo(hintTx, { yPercent: 0 }, { yPercent: 130, duration: 4, ease: 'power2.in', immediateRender: false }, 0)
-      .fromTo(hintLine, { autoAlpha: 1 }, { autoAlpha: 0, duration: 1.5, immediateRender: false }, 0.5);
-    m.build('assemble', { into: tl, at: 2, span: 36 });
+    // 0–6: a moment as it is, then everything goes up and out.
+    OUT(tl, [...s1.chars, ...s2.chars], 6, 4, 0.06);
+    OUT(tl, sl.lines, 6, 3, 0.3);
+    tl.fromTo(acts, { yPercent: 0 }, { yPercent: -150, duration: 3, stagger: 0.3, ease: 'power2.in', immediateRender: false }, 7);
+    m.build('land', { into: tl, at: 6, span: 8 });
+    const air = 6 + 8 * m.progressOf('land', 'air'), lnd = 6 + 8 * m.progressOf('land', 'land'), h = (lnd - air) / 2;
+    // From the seat (rendered at once, so the first frame is the built page).
+    tl.fromTo(box, { x: () => seat().x, scale: () => seat().s }, { x: 0, scale: 1, duration: lnd - air, ease: 'power1.inOut' }, air)
+      .fromTo(box, { y: () => seat().y }, { y: peak, duration: h, ease: 'power2.out' }, air)
+      .fromTo(box, { y: peak }, { y: 0, duration: h, ease: 'power2.in', immediateRender: false }, air + h);
 
-    // Title by letter; the mascot jumps and sits on "CONTA.".
-    const lastL1 = () => $$('.ln', l1).pop() || l1;
-    const seat = memo('openSeat', () => seatOn(l2, wide ? l1 : lastL1(), stage, box, stage.clientWidth - 8));
-    IN(tl, s1.chars, 38, 5, 0.3);
-    IN(tl, s2.chars, 40, 5, 0.3);
-    m.build('land', { into: tl, at: 38, span: 10 });
-    const air = 38 + 10 * m.progressOf('land', 'air'), lnd = 38 + 10 * m.progressOf('land', 'land'), h = (lnd - air) / 2;
-    const peak = () => Math.min(0, seat().y) - svh() * 0.14;
-    tl.to(box, { x: () => seat().x, scale: () => seat().s, duration: lnd - air, ease: 'power1.inOut' }, air)
-      .to(box, { y: peak, duration: h, ease: 'power2.out' }, air)
-      .to(box, { y: () => seat().y, duration: h, ease: 'power2.in' }, air + h);
-
-    // Lead and actions, a pause to read, then everything goes up and out.
-    IN(tl, sl.lines, 48, 5, 0.8);
-    tl.fromTo(acts, { yPercent: 150 }, { yPercent: 0, duration: 4, stagger: 0.8, ease: 'power4.out' }, 52);
-    OUT(tl, [...s1.chars, ...s2.chars], 66, 4, 0.06);
-    OUT(tl, sl.lines, 66, 3, 0.3);
-    tl.fromTo(acts, { yPercent: 0 }, { yPercent: -150, duration: 3, stagger: 0.3, ease: 'power2.in', immediateRender: false }, 67);
-    m.build('land', { into: tl, at: 66, span: 8 });
-    const air2 = 66 + 8 * m.progressOf('land', 'air'), lnd2 = 66 + 8 * m.progressOf('land', 'land'), h2 = (lnd2 - air2) / 2;
-    tl.to(box, { x: 0, scale: 1, duration: lnd2 - air2, ease: 'power1.inOut' }, air2)
-      .to(box, { y: peak, duration: h2, ease: 'power2.out' }, air2)
-      .to(box, { y: 0, duration: h2, ease: 'power2.in' }, air2 + h2);
-
-    // Dive at the camera; the cover grows into the green.
-    m.build('dive', { into: tl, at: 74, span: 14, params: { scale: wide ? 2.4 : 2.0 } });
+    // 14–42: dive at the camera; the cover grows into the green.
+    m.build('dive', { into: tl, at: 14, span: 14, params: { scale: wide ? 2.4 : 2.0 } });
     tl.fromTo(grow,
       { visibility: 'visible', clipPath: () => insetFrom(stage, box, m.rectAt('dive', 'handoff', 'cover')) },
-      { visibility: 'visible', clipPath: FULL, duration: 14, ease: 'bg.inOut', immediateRender: false }, 86);
-    tl.set(box, { autoAlpha: 0 }, 86.01);
+      { visibility: 'visible', clipPath: FULL, duration: 14, ease: 'bg.inOut', immediateRender: false }, 26);
+    tl.set(box, { autoAlpha: 0 }, 26.01);
     // Scene 2 waits underneath; let it show once the green is whole.
-    tl.set(stage, { autoAlpha: 0 }, 100);
+    tl.set(stage, { autoAlpha: 0 }, 40);
   }
 
   // 2 · One day at a time -----------------------------------------------------
@@ -360,6 +354,7 @@
       },
     });
     S.day = tl.scrollTrigger;
+    tl.addLabel('content', 15); // the title, the card and 07:40 Estude are in: where "Como funciona" lands
 
     // 0–11: title, then it becomes the header; the card rises, the mascot drops in.
     IN(tl, label, 0, 3, 0);
@@ -502,7 +497,9 @@
       gsap.set(box, { x: 0, rotation: 0 });
     }
 
-    // Chapters: each one comes in when its middle crosses 60% of the screen.
+    // Chapters: on wide screens each one comes in (and swaps the phone's
+    // screen) when its middle crosses 60% of the screen; on phones, where a
+    // chapter is taller than the screen, as soon as its top is well in view.
     let cur = -1;
     // Live tweens are tracked and replaced by hand: `overwrite` would also
     // kill the exit timeline's tweens on the same elements.
@@ -553,7 +550,7 @@
       }
       chapterTl.push(t);
       ScrollTrigger.create({
-        trigger: ch, start: 'center 60%', fastScrollEnd: true,
+        trigger: ch, start: wide ? 'center 60%' : 'top 72%', fastScrollEnd: true,
         onEnter: () => { t.play(); activate(i, 1); },
         onLeaveBack: () => { t.reverse(); activate(i - 1, -1); },
       });
@@ -620,6 +617,7 @@
       },
     });
     S.pro = tl.scrollTrigger;
+    tl.addLabel('content', 26); // title, chain, mascot and lead are in: where "PRO" lands
     tl.fromTo(chip, { scale: 0, rotation: -10 }, { scale: 1, rotation: 0, duration: 5, ease: 'back.out(2.2)' }, 0);
     IN(tl, sT.words, 1, 6, 0.4);
     tl.fromTo($$('svg', $('[data-chain]', sec)).filter((s) => !s.closest('[data-seal]')), { scale: 0 }, { scale: 1, duration: 3, stagger: 1, ease: 'back.out(2.2)' }, 8)
@@ -780,6 +778,83 @@
     resizeT = setTimeout(() => { lastW = innerWidth; rebuild(); }, 250);
   }
 
+  // --------------------------------------------------------------- anchors
+
+  // A section's link lands where its content is on screen, not on the frame
+  // where the scene starts (a plain colour, with the copy still to come).
+  const sceneAt = (st, label) => {
+    const a = st && st.animation;
+    if (!a || !(label in a.labels)) return st ? st.start : null;
+    return st.start + (st.end - st.start) * (a.labels[label] / a.duration());
+  };
+  const ANCHOR = {
+    'como-funciona': () => sceneAt(S.day, 'content'),
+    recursos: () => S.feat && S.feat.start,
+    pro: () => sceneAt(S.pro, 'content'),
+    // The end scene finished: the App Store button on screen if it fits,
+    // but never with the title cut under the nav.
+    baixar: () => {
+      if (!S.end) return null;
+      const y = getY(), top = $('.s-end__title').getBoundingClientRect().top + y;
+      const cta = $('.s-end__cta'), bottom = cta ? cta.getBoundingClientRect().bottom + y : 0;
+      const line = $('.nav__bar').getBoundingClientRect().bottom + 28;
+      const want = Math.min(Math.max(S.end.end + svh() * 0.1, bottom + 40 - svh()), top - line);
+      return Math.min(Math.max(want, S.end.end), ScrollTrigger.maxScroll(scroller));
+    },
+  };
+  function goTo(id, push) {
+    const fn = !RM && window.ScrollTrigger && ANCHOR[id];
+    const y = fn && fn();
+    if (y == null || !isFinite(y)) return false;
+    setY(Math.round(y));
+    ScrollTrigger.update();
+    // Land on the finished frame instead of scrubbing through every scene
+    // between here and there.
+    ScrollTrigger.getAll().forEach((st) => { const t = st.getTween && st.getTween(); if (t) t.progress(1); });
+    if (push) history.pushState(null, '', '#' + id);
+    const h = $(`#${id} h2, #${id} h1`);
+    if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    return true;
+  }
+  function anchorsInit() {
+    doc.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const id = a.getAttribute('href').slice(1);
+      if (ANCHOR[id] && goTo(id, true)) e.preventDefault();
+    });
+    addEventListener('popstate', () => { const id = location.hash.slice(1); if (ANCHOR[id]) goTo(id, false); });
+  }
+
+  // Content scrolling up is cut a little under the nav, so nothing passes
+  // behind it. A clip on the content only (never on the grounds or on the
+  // shapes that grow between scenes), redrawn while the page moves.
+  const UNDER_NAV = '.s-open__mascot, .chapter__text, .chapter__shot, .s-pro__head, .s-pro__visual, .s-pro__copy, .s-end__inner, .footer > *';
+  function navClip() {
+    const bar = $('.nav__bar'), els = $$(UNDER_NAV);
+    if (!bar || !els.length) return;
+    let until = 0;
+    const run = () => {
+      const line = bar.getBoundingClientRect().bottom + 12, H = innerHeight;
+      els.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < H) {
+          // In the element's own units (the mascot box is scaled).
+          const k = el.offsetHeight && r.height ? el.offsetHeight / r.height : 1;
+          const v = `inset(${Math.round((line - r.top) * k)}px -100vw -100vh -100vw)`;
+          if (el._clip !== v) { el.style.clipPath = v; el._clip = v; }
+        } else if (el._clip) { el.style.clipPath = ''; el._clip = ''; }
+      });
+    };
+    // Scrubbed scenes keep moving for a moment after the scroll stops.
+    const kick = () => { until = performance.now() + 1600; };
+    (scroller === window ? window : scroller).addEventListener('scroll', kick, { passive: true });
+    addEventListener('resize', kick);
+    if (window.gsap) gsap.ticker.add(() => { if (performance.now() < until) run(); });
+    else (scroller === window ? window : scroller).addEventListener('scroll', () => requestAnimationFrame(run), { passive: true });
+    kick(); run();
+  }
+
   // ------------------------------------------------------------------- menu
 
   function menuInit() {
@@ -848,7 +923,7 @@
     if (!window.gsap || !window.ScrollTrigger || !window.SplitText) {
       // No animation library: show the still version.
       RM = true; root.classList.add('rm');
-      applyLang(saved); root.classList.add('ready'); menuInit();
+      applyLang(saved); root.classList.add('ready'); menuInit(); anchorsInit(); navClip();
       return;
     }
     gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, MorphSVGPlugin);
@@ -876,6 +951,7 @@
     applyLang(saved);
     build();
     menuInit();
+    anchorsInit();
     const btn = $('[data-end-button]');
     if (btn && !RM) {
       btn.addEventListener('pointerenter', () => safe(() => { M.end.lookAt(btn); M.end.pose({ armL: 128, armR: 52 }, { duration: 0.25 }); }));
@@ -885,6 +961,12 @@
     root.classList.add('ready');
     addEventListener('resize', onResize);
     ScrollTrigger.refresh();
+    navClip();
+    // Arriving with #section in the address: land on its content.
+    const hash = location.hash.slice(1);
+    if (ANCHOR[hash] && !DEBUG) requestAnimationFrame(() => goTo(hash, false));
+    // At the top, the mascot says hello from its seat.
+    else if (!RM && getY() < 8) setTimeout(() => { if (getY() < 8) safe(() => M.open.wave({ times: 2 })); }, 700);
     if (DEBUG) {
       // Capture helpers live in dev/ (never published).
       window.__bg = { S, Q, $, $$, cache: () => cache, svh, setY, rebuild, setLang, scroller, onWidth: (w) => { lastW = w; } };
