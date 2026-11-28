@@ -860,8 +860,9 @@
   // ----------------------------------------------------------------- motion
 
   // The switch at the end: stores the choice and reloads into the other
-  // version, landing back on the switch. The head script reads the choice
-  // before first paint, so the still version never flashes the animated one.
+  // version from the top of the page. The head script reads the choice
+  // before first paint, so the still version never flashes the animated one,
+  // and turns off scroll restoration so the reload starts at the top.
   const MKEY = 'braingym.motion', JUMP = 'braingym.motionJump';
   function motionInit() {
     const btn = $('[data-motion-toggle]');
@@ -874,20 +875,8 @@
   function motionArrive() {
     let jump = false;
     try { jump = !!sessionStorage.getItem(JUMP); sessionStorage.removeItem(JUMP); } catch (_) {}
-    if (!jump) return false;
-    // Back on the switch, with the end scene finished around it.
-    const land = () => {
-      const el = $('[data-motion-toggle]');
-      let y = Math.max(0, el.getBoundingClientRect().top + getY() - innerHeight * 0.6);
-      if (!RM && S.end) y = Math.min(Math.max(y, S.end.end), ScrollTrigger.maxScroll(scroller));
-      setY(Math.round(y));
-      if (!RM && window.ScrollTrigger) {
-        ScrollTrigger.update();
-        ScrollTrigger.getAll().forEach((st) => { const t = st.getTween && st.getTween(); if (t) t.progress(1); });
-      }
-    };
-    requestAnimationFrame(land);
-    return true;
+    if (jump) setY(0);
+    return jump;
   }
 
   // ------------------------------------------------------------------- menu
@@ -998,11 +987,10 @@
     ScrollTrigger.refresh();
     navClip();
     motionInit();
-    // Arriving from the motion switch, or with #section in the address:
-    // land on it.
+    // Arriving from the motion switch: the top. With #section in the
+    // address: land on it.
     const hash = location.hash.slice(1);
-    if (motionArrive()) { /* landed on the switch */ }
-    else if (ANCHOR[hash] && !DEBUG) requestAnimationFrame(() => goTo(hash, false));
+    if (!motionArrive() && ANCHOR[hash] && !DEBUG) requestAnimationFrame(() => goTo(hash, false));
     // At the top, the mascot says hello from its seat.
     else if (!RM && getY() < 8) setTimeout(() => { if (getY() < 8) safe(() => M.open.wave({ times: 2 })); }, 700);
     if (DEBUG) {
