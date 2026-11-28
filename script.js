@@ -831,7 +831,7 @@
   // Content scrolling up is cut a little under the nav, so nothing passes
   // behind it. A clip on the content only (never on the grounds or on the
   // shapes that grow between scenes), redrawn while the page moves.
-  const UNDER_NAV = '.s-open__mascot, .chapter__text, .chapter__shot, .s-pro__head, .s-pro__visual, .s-pro__copy, .s-end__inner, .footer > *';
+  const UNDER_NAV = '.s-open__mascot, .s-open__copy, .s-day__head, .s-day__steps, .s-day__night, .chapter__text, .chapter__shot, .s-pro__head, .s-pro__visual, .s-pro__copy, .s-end__inner, .footer > *';
   function navClip() {
     const bar = $('.nav__bar'), els = $$(UNDER_NAV);
     if (!bar || !els.length) return;

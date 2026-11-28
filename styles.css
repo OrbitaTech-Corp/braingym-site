@@ -520,19 +520,22 @@ em {
 .rm .s-feat, .no-js .s-feat { z-index: 3; }
 .rm .s-pro, .no-js .s-pro { z-index: 4; }
 .rm .s-end, .no-js .s-end, .rm .footer, .no-js .footer { position: relative; z-index: 5; }
-.rm .s-day__stage, .no-js .s-day__stage { display: block; padding: 120px var(--m); }
-.rm .s-day__head, .no-js .s-day__head { margin-bottom: 72px; }
+/* How it works: the day as a storyboard, three frames side by side, each
+   card over its time, title and line. */
+.rm .s-day__stage, .no-js .s-day__stage { display: block; padding: 128px var(--m) 112px; --nmh: min(36svh, 30vw, 360px); }
+.rm .s-day__head, .no-js .s-day__head { margin-bottom: 64px; }
 .rm .s-day__time, .no-js .s-day__time { display: none; }
-.rm .s-day__steps, .no-js .s-day__steps { display: flex; flex-direction: column; gap: 96px; }
-.rm .s-day__step, .no-js .s-day__step { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--g); align-content: center; }
-.rm .s-day__step > *, .no-js .s-day__step > * { grid-column: 1 / 6; }
+.rm .s-day__steps, .no-js .s-day__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px var(--g); }
+.rm .s-day__step, .no-js .s-day__step { display: flex; flex-direction: column; grid-area: auto; }
 .rm .s-day__step .sr-only, .no-js .s-day__step .sr-only {
   position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal;
-  font: 400 var(--t-title)/1.18 var(--display); margin-bottom: 12px;
+  font: 400 clamp(2.25rem, 1.6rem + 1.6vw, 3.5rem)/1.1 var(--display); margin-bottom: 10px;
 }
-.rm .s-day__step .card { grid-column: 7 / 12; grid-row: 1 / span 4; align-self: center; }
+.rm .s-day__step h3 { margin-bottom: 10px; }
+.rm .s-day__step .t-body { font-size: 1.0625rem; max-width: 26em; }
+.rm .s-day__step .card { order: -1; grid-column: auto; width: 100%; height: auto; margin-bottom: 32px; }
 .rm .s-day__stage > .card, .no-js .s-day__stage > .card { display: none; }
-.rm .s-day__night, .no-js .s-day__night { display: grid; justify-items: center; position: relative; padding-top: 160px; }
+.rm .s-day__night, .no-js .s-day__night { display: grid; justify-items: center; position: relative; padding-top: 128px; }
 .rm .s-day__clock, .no-js .s-day__clock { position: static; grid-area: 1 / 1; }
 .rm .s-day__mascot, .no-js .s-day__mascot { position: relative; grid-area: 2 / 1; left: auto; top: auto; margin-top: 24px; }
 .rm .s-day__line, .no-js .s-day__line { position: static; grid-area: 3 / 1; margin-top: 24px; }
@@ -542,12 +545,18 @@ em {
 .rm .s-day__step .card > :not(.s-day__cheer) { overflow: hidden; }
 
 .rm .s-feat__layer, .no-js .s-feat__layer { display: none; }
-.rm .chapter__shot, .no-js .chapter__shot { --ph: min(78svh, 720px); display: block; grid-column: 8 / 12; grid-row: 1; justify-self: center; position: relative; }
+/* Features: shorter chapters, the phone alternating sides. */
+.rm .chapter, .no-js .chapter { min-height: 0; padding: 112px var(--m); align-items: center; }
+.rm .chapter:first-of-type, .no-js .chapter:first-of-type { padding-top: 136px; }
+.rm .chapter__shot, .no-js .chapter__shot { --ph: min(70svh, 620px); display: block; grid-column: 8 / 12; grid-row: 1; justify-self: center; position: relative; }
+.rm .chapter:nth-of-type(even) .chapter__text, .no-js .chapter:nth-of-type(even) .chapter__text { grid-column: 7 / 13; grid-row: 1; }
+.rm .chapter:nth-of-type(even) .chapter__shot, .no-js .chapter:nth-of-type(even) .chapter__shot { grid-column: 2 / 6; }
+.rm .chapter:nth-of-type(even) .chapter__shot .sticker, .no-js .chapter:nth-of-type(even) .chapter__shot .sticker { left: auto; right: -22%; rotate: 3deg; }
 .rm .chapter__shot .sticker, .no-js .chapter__shot .sticker { left: -22%; top: 30%; rotate: -3deg; }
 .rm .chapter__shot .s-feat__mascot { right: -46px; top: 18%; rotate: 8deg; }
 .rm .chapter__shot .phone { z-index: 1; }
 
-.rm .s-pro__stage, .no-js .s-pro__stage { padding-block: 120px 96px; }
+.rm .s-pro__stage, .no-js .s-pro__stage { padding-block: 128px 112px; }
 .no-js .s-pro__fallback { display: block; position: absolute; height: min(40svh, 34vw, 380px); width: auto; right: 0; bottom: 80px; }
 
 .rm .card__photo, .no-js .card__photo { visibility: visible; }
@@ -555,8 +564,26 @@ em {
 .no-js .s-end__mascot { position: relative; right: auto; top: auto; margin: 0 0 24px auto; grid-column: 1 / -1; }
 
 @media (max-width: 959px) {
-  .rm .s-day__step > *, .no-js .s-day__step > *, .rm .s-day__step .card { grid-column: 1 / -1; grid-row: auto; }
-  .rm .s-day__step .card { margin: 24px 0 0; }
+  /* The storyboard becomes a row to swipe, the next frame peeking in. */
+  .rm .s-day__stage, .no-js .s-day__stage { padding: 88px var(--m) 80px; --nmh: min(28svh, 44vw); }
+  .rm .s-day__head, .no-js .s-day__head { margin-bottom: 40px; }
+  .rm .s-day__steps, .no-js .s-day__steps {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(78%, 320px); gap: 16px;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: calc(var(--m) * -1); padding: 0 var(--m) 12px; scroll-padding-inline: var(--m);
+  }
+  .rm .s-day__steps::-webkit-scrollbar { display: none; }
+  .rm .s-day__step, .no-js .s-day__step { scroll-snap-align: start; }
+  .rm .s-day__step .card { margin-bottom: 24px; }
+  .rm .s-day__cheer { width: 88px; left: -18px; bottom: -22px; }
+  .rm .s-day__night, .no-js .s-day__night { padding-top: 80px; }
+  .rm .chapter, .no-js .chapter { padding: 72px var(--m) 64px; }
+  .rm .chapter:first-of-type, .no-js .chapter:first-of-type { padding-top: 96px; }
+  .rm .chapter:nth-of-type(even) .chapter__text, .no-js .chapter:nth-of-type(even) .chapter__text { grid-column: 1 / -1; grid-row: auto; }
+  .rm .chapter:nth-of-type(even) .chapter__shot, .no-js .chapter:nth-of-type(even) .chapter__shot { grid-column: 1 / -1; }
+  .rm .chapter:nth-of-type(even) .chapter__shot .sticker, .no-js .chapter:nth-of-type(even) .chapter__shot .sticker { left: 4px; right: auto; rotate: -3deg; }
+  .rm .s-pro__stage, .no-js .s-pro__stage { padding-block: 0; }
+  .rm .s-pro__top, .no-js .s-pro__top { padding-top: 88px; }
   .rm .chapter__shot, .no-js .chapter__shot { --ph: calc(min(72vw, 300px) * 2.1024); grid-column: 1 / -1; grid-row: auto; justify-self: stretch; height: calc(var(--ph) * .62); }
   .rm .chapter__shot .sticker, .no-js .chapter__shot .sticker { left: 4px; top: auto; bottom: -18px; }
   .rm .chapter__shot .s-feat__mascot { right: calc(50% - min(72vw, 300px) / 2 - 40px); }
