@@ -12,24 +12,26 @@
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=51" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=52" />
 </head>
-<body class="legal-page">
+<body class="legal-page on-black">
   
-  <header class="nav" data-nav>
+  <header class="nav is-scrolled" data-nav>
+   <div class="nav__bar">
     <a class="brand" href="/" aria-label="BrainGym">
       <img src="/assets/brand/logo-light.png" alt="braingym" width="178" height="30" />
     </a>
     <nav class="nav__links">
-      <a href="/">Início</a>
-      <a href="/privacy" data-legal-alt>Privacidade</a>
+      <a class="link" href="/">Início</a>
+      <a class="link" href="/privacy" data-legal-alt>Privacidade</a>
     </nav>
     <div class="lang" role="group" aria-label="Idioma">
       <button type="button" data-legal-lang="pt" class="is-active">PT</button>
       <span aria-hidden="true">·</span>
       <button type="button" data-legal-lang="en">EN</button>
     </div>
+   </div>
   </header>
 
   <main class="legal">
@@ -245,16 +247,16 @@
     </article>
   </main>
 
-  <footer class="footer">
-    <a class="brand brand--small" href="/" aria-label="BrainGym">
+  <footer class="footer on-black">
+    <a class="brand brand--sm" href="/" aria-label="BrainGym">
       <img src="/assets/brand/logo-light.png" alt="braingym" width="142" height="24" />
     </a>
     <nav class="footer__links">
-      <a href="/privacy">Privacidade</a>
-      <a href="/terms">Termos</a>
-      <a href="mailto:orbitatech.adm@outlook.com">Contato</a>
+      <a class="link" href="/privacy">Privacidade</a>
+      <a class="link" href="/terms">Termos</a>
+      <a class="link" href="mailto:orbitatech.adm@outlook.com">Contato</a>
     </nav>
-    <p class="footer__meta"><span>Feito no Brasil</span> · <span id="year"></span></p>
+    <p class="footer__meta t-small"><span>Feito no Brasil</span> · <span id="year"></span></p>
   </footer>
 
   <script src="/legal.js?v=1" defer></script>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Mascot lab frame</title>
+<style>
+  html, body { margin: 0; background: #161A18; }
+  iframe { display: block; border: 0; }
+</style>
+</head>
+<body>
+<!-- Headless Chrome will not go below a 500 px viewport; this frames the lab at an exact width.
+     /dev/mascot-frame.html?w=390&h=844&q=<url-encoded lab query> -->
+<script>
+  var Q = new URLSearchParams(location.search), f = document.createElement('iframe');
+  f.width = Q.get('w') || 390; f.height = Q.get('h') || 844;
+  f.src = '/dev/mascot-lab.html?' + (Q.get('q') || '');
+  document.body.appendChild(f);
+</script>
+</body>
+</html>

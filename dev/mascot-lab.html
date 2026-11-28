@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mascot lab</title>
+<style>
+  :root { --black: #161A18; --green: #45D02E; --white: #FFFFFF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--black); color: var(--white); font: 14px/1.4 -apple-system, system-ui, sans-serif; }
+  header { padding: 12px 20px; font-weight: 700; display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+  header small { font-weight: 400; }
+  .lab { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 0; }
+  .stage { position: relative; height: 78svh; min-height: 420px; display: grid; place-items: center; overflow: hidden; background: var(--green); }
+  .stage[data-ground="black"] { background: var(--black); }
+  .stage[data-ground="white"] { background: var(--white); }
+  .box { position: relative; height: min(64svh, 560px); aspect-ratio: 440 / 450; overflow: visible; }
+  .rect { position: absolute; border: 2px dashed #FF2D9B; pointer-events: none; }
+  .hud { position: absolute; left: 16px; top: 12px; font: 600 13px/1.3 ui-monospace, Menlo, monospace; color: var(--white); background: var(--black); padding: 4px 8px; border-radius: 6px; }
+  .panel { padding: 12px 16px 24px; overflow: auto; max-height: 78svh; }
+  .panel h3 { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin: 16px 0 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font: 600 12px/1 inherit; font-family: inherit; color: var(--black); background: var(--white); border: 0; border-radius: 8px; padding: 7px 9px; cursor: pointer; }
+  button.on, button:hover { background: var(--green); }
+  .tl { border-top: 2px solid var(--white); padding: 8px 0 10px; }
+  .tl b { display: inline-block; min-width: 70px; }
+  .tl .bar { position: relative; margin: 6px 0 20px; }
+  .tl input[type=range] { width: 100%; accent-color: var(--green); }
+  .tl .tick { position: absolute; top: 22px; transform: translateX(-50%); font-size: 9px; white-space: nowrap; }
+  .tl .tick::before { content: ''; position: absolute; left: 50%; top: -6px; width: 2px; height: 5px; background: var(--white); }
+  .tl .tick:nth-child(even) { top: 32px; }
+  .tl .labels { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 14px; }
+  .tl .labels button { padding: 4px 6px; font-size: 10px; }
+  .strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .strip figure { margin: 0; padding: 12px; display: grid; justify-items: center; gap: 6px; }
+  .strip figure[data-ground="green"] { background: var(--green); color: var(--black); }
+  .strip figure[data-ground="white"] { background: var(--white); color: var(--black); }
+  .strip .mini { height: 150px; aspect-ratio: 440 / 450; position: relative; }
+  .strip figcaption { font: 600 11px/1.2 ui-monospace, Menlo, monospace; }
+  body.shot header, body.shot .panel, body.shot .strip { display: none; }
+  body.shot .lab { display: block; }
+  body.shot .stage { height: 100svh; }
+  body.shot .box { height: min(70svh, 82vw); }
+  @media (max-width: 900px) {
+    .lab { grid-template-columns: 1fr; }
+    .stage { height: 62svh; min-height: 320px; }
+    .box { height: min(46svh, 82vw); }
+    .panel { max-height: none; }
+    .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<header>BGMascot lab <small id="ver"></small> <small id="err"></small></header>
+<main class="lab">
+  <section class="stage" id="stage" data-ground="green">
+    <div class="box" id="box"></div>
+    <div class="rect" id="rect" hidden></div>
+    <div class="hud" id="hud"></div>
+  </section>
+  <aside class="panel">
+    <h3>Ground</h3><div class="row" id="grounds"></div>
+    <h3>Mood</h3><div class="row" id="moods"></div>
+    <h3>Gestures</h3><div class="row" id="gestures"></div>
+    <h3>Timelines (1 u = 0.4 s on play)</h3><div id="tls"></div>
+  </aside>
+</main>
+<section class="strip" id="strip"></section>
+
+<script src="/assets/vendor/gsap/gsap.min.js"></script>
+<script src="/assets/vendor/gsap/CustomEase.min.js"></script>
+<script src="/assets/vendor/gsap/MorphSVGPlugin.min.js"></script>
+<script src="/assets/js/mascot.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var errors = [];
+  window.addEventListener('error', function (e) { errors.push(e.message); document.getElementById('err').textContent = 'ERROR: ' + e.message; });
+  var Q = new URLSearchParams(location.search);
+  var M = window.BGMascot;
+  document.getElementById('ver').textContent = M ? 'v' + M.version : 'BGMascot missing';
+  if (!M) return;
+  if (Q.get('shot') === '1') document.body.classList.add('shot');
+
+  var stage = document.getElementById('stage'), box = document.getElementById('box'), hud = document.getElementById('hud'), rectEl = document.getElementById('rect');
+  var ground = Q.get('ground') || 'green';
+  if (Q.get('h')) box.style.height = Q.get('h') + 'px';
+  stage.dataset.ground = ground;
+  var m, cur = null, curName = null, sliders = {};
+
+  function make() {
+    if (m) m.destroy();
+    box.innerHTML = '';
+    m = M.create(box, {
+      id: 'lab', ground: ground, state: Q.get('state') || 'assembled', mood: Q.get('mood') || 'neutral',
+      idle: Q.get('idle') !== '0', pointer: Q.get('pointer') === '1', reducedMotion: Q.get('rm') === '1' ? true : undefined,
+    });
+    window.m = m;
+    cur = null; curName = null;
+  }
+  make();
+
+  function say(s) { hud.textContent = s; }
+  var rectFn = null;
+  function showRect(r) {
+    if (typeof r === 'function') { rectFn = r; r = r(); } else rectFn = null;
+    if (!r) { rectEl.hidden = true; return; }
+    rectEl.hidden = false;
+    Object.assign(rectEl.style, { left: box.offsetLeft + r.x + 'px', top: box.offsetTop + r.y + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: r.radius + 'px' });
+  }
+  function useTl(name) {
+    if (curName === name && cur) return cur;
+    if (cur) cur.kill();
+    m.seek(name, 0);
+    cur = m.build(name);
+    curName = name;
+    Object.keys(sliders).forEach(function (k) { if (k !== name) sliders[k].value = 0; });
+    return cur;
+  }
+  function labelAt(name, t) {
+    var L = M.TIMELINES[name].labels, best = null;
+    Object.keys(L).forEach(function (k) { if (L[k] <= t + 1e-6 && (!best || L[k] >= L[best])) best = k; });
+    return best;
+  }
+  function scrubTo(name, p) {
+    var tl = useTl(name), D = M.TIMELINES[name].duration;
+    if (Q.get('pre') && name === Q.get('tl')) tl.progress(parseFloat(Q.get('pre')));  // scrub elsewhere first (reversibility check)
+    tl.progress(p);
+    sliders[name].value = Math.round(p * 1000);
+    say(name + ' · ' + labelAt(name, p * D) + ' · ' + (p * D).toFixed(2) + ' u');
+  }
+
+  // grounds
+  var gRow = document.getElementById('grounds');
+  ['black', 'green', 'white'].forEach(function (g) {
+    var b = document.createElement('button'); b.textContent = g; if (g === ground) b.className = 'on';
+    b.onclick = function () { Q.set('ground', g); location.search = Q.toString(); };
+    gRow.appendChild(b);
+  });
+  // moods
+  var mRow = document.getElementById('moods');
+  M.MOODS.forEach(function (name) {
+    var b = document.createElement('button'); b.textContent = name;
+    b.onclick = function () { if (cur) { cur.kill(); cur = null; curName = null; } m.setMood(name); say('mood · ' + name); };
+    mRow.appendChild(b);
+  });
+  // gestures
+  var gestures = {
+    wave: function () { return m.wave({ times: 3 }); },
+    'wave L': function () { return m.wave({ side: 'L', times: 2 }); },
+    hop: function () { return m.hop(); },
+    'hop ×3': function () { return m.hop({ height: 24, times: 3 }); },
+    blink: function () { return m.blink(); },
+    'wink R': function () { return m.wink('R'); },
+    'wink L': function () { return m.wink('L'); },
+    celebrate: function () { return m.celebrate(); },
+    'look ←': function () { return m.lookAt({ nx: -1, ny: 0 }); },
+    'look →': function () { return m.lookAt({ nx: 1, ny: 0 }); },
+    'look ↓': function () { return m.lookAt({ nx: 0, ny: 1 }); },
+    'look reader': function () { return m.lookAt('reader'); },
+    'arms up': function () { return m.pose({ armL: 128, armR: 52 }, { duration: 0.25 }); },
+    'arms rest': function () { return m.pose({ armL: 225, armR: -45 }); },
+    'eyes 0.4': function () { return m.pose({ eyes: 0.4 }); },
+    'eyes 1': function () { return m.pose({ eyes: 1 }); },
+    'ribbon droop': function () { return m.pose({ ribbon: 'droop' }); },
+    'ribbon 1': function () { return m.pose({ ribbon: 1 }); },
+    'tremble 1': function () { return m.pose({ tremble: 1 }); },
+    'tremble 0': function () { return m.pose({ tremble: 0 }); },
+    'fx sparks': function () { return m.pose({ fx: 'sparks' }); },
+    'fx none': function () { return m.pose({ fx: null }); },
+    'follow ptr': function () { m.followPointer(!m._follow); },
+    pause: function () { m.pause(); },
+    resume: function () { m.resume(); },
+    'rect cover': function () { showRect(function () { return m.rect('cover'); }); },
+    'rect page': function () { showRect(function () { return m.rect('page'); }); },
+    'rect off': function () { showRect(null); },
+    reset: function () { make(); },
+  };
+  var gr = document.getElementById('gestures');
+  Object.keys(gestures).forEach(function (k) {
+    var b = document.createElement('button'); b.textContent = k;
+    b.onclick = function () { gestures[k](); say(k); };
+    gr.appendChild(b);
+  });
+  // timelines
+  var tlBox = document.getElementById('tls');
+  Object.keys(M.TIMELINES).forEach(function (name) {
+    var spec = M.TIMELINES[name], row = document.createElement('div');
+    row.className = 'tl';
+    row.innerHTML = '<b>' + name + '</b> <small>' + spec.duration + ' u</small> <button data-play>play</button> <button data-seek>seek(…,0)</button>' +
+      '<div class="bar"><input type="range" min="0" max="1000" value="0"></div><div class="labels"></div>';
+    var input = row.querySelector('input'), bar = row.querySelector('.bar'), lab = row.querySelector('.labels');
+    sliders[name] = input;
+    Object.keys(spec.labels).forEach(function (l) {
+      var p = spec.labels[l] / spec.duration, t = document.createElement('span');
+      t.className = 'tick'; t.style.left = (p * 100) + '%'; t.textContent = l; bar.appendChild(t);
+      var b = document.createElement('button'); b.textContent = l + ' ' + spec.labels[l];
+      b.onclick = function () { scrubTo(name, p); };
+      lab.appendChild(b);
+    });
+    input.oninput = function () { scrubTo(name, input.value / 1000); };
+    row.querySelector('[data-play]').onclick = function () {
+      if (cur) { cur.kill(); cur = null; curName = null; }
+      var tl = useTl(name);
+      tl.progress(0).timeScale(2.5).eventCallback('onUpdate', function () { input.value = Math.round(tl.progress() * 1000); say(name + ' · ' + labelAt(name, tl.time()) + ' · ' + tl.time().toFixed(2) + ' u'); });
+      tl.play(0);
+    };
+    row.querySelector('[data-seek]').onclick = function () { if (cur) { cur.kill(); cur = null; curName = null; } m.seek(name, 0); say('seek ' + name + ' 0'); };
+    tlBox.appendChild(row);
+  });
+
+  // strip: one instance per initial state, several on the page at once
+  var strip = document.getElementById('strip');
+  if (Q.get('strip') !== '0') {
+    [['open', 'black', 'scattered', null], ['day', 'green', 'assembled', null], ['feat', 'white', 'assembled', 'love'], ['pro', 'black', 'assembled', 'atRisk'], ['end', 'black', 'open', null]].forEach(function (q) {
+      var f = document.createElement('figure'); f.dataset.ground = q[1];
+      var d = document.createElement('div'); d.className = 'mini'; f.appendChild(d);
+      var c = document.createElement('figcaption'); c.textContent = q[0] + ' · ' + q[2] + (q[3] ? ' · ' + q[3] : ''); f.appendChild(c);
+      strip.appendChild(f);
+      M.create(d, { id: q[0], ground: q[1], state: q[2], mood: q[3] || 'neutral', idle: Q.get('idle') !== '0' });
+    });
+  }
+
+  // URL-driven state for screenshots: ?tl=open&t=8.2 | &p=0.5 | &label=peek, &mode=seek, &rect=page
+  var tl = Q.get('tl');
+  if (tl && M.TIMELINES[tl]) {
+    var D = M.TIMELINES[tl].duration, p = 0;
+    if (Q.get('label')) p = M.TIMELINES[tl].labels[Q.get('label')] / D;
+    else if (Q.get('t')) p = Math.min(1, Math.max(0, parseFloat(Q.get('t')) / D));
+    else if (Q.get('p')) p = parseFloat(Q.get('p'));
+    if (Q.get('params')) m.build(tl, { params: JSON.parse(Q.get('params')) }).kill();
+    if (Q.get('mode') === 'seek') { m.seek(tl, p); say(tl + ' · seek · ' + (p * D).toFixed(2) + ' u'); }
+    else scrubTo(tl, p);
+    if (Q.get('rect')) showRect(function () { return m.rectAt(tl, p, Q.get('rect')); });
+  } else if (Q.get('rect')) showRect(function () { return m.rect(Q.get('rect')); });
+  window.addEventListener('resize', function () { if (rectFn) showRect(rectFn); });
+  // ?g=wave&gt=0.5 → run a real-time gesture and freeze everything gt seconds later
+  if (Q.get('g') && gestures[Q.get('g')]) {
+    var anim = gestures[Q.get('g')](), gt = parseFloat(Q.get('gt') || '0.3');
+    if (anim && anim.pause) { anim.pause(); anim.time(gt); }
+    say(Q.get('g') + ' @ ' + gt + ' s');
+  }
+  if (Q.get('pose')) m.pose(JSON.parse(Q.get('pose')), { duration: 0 });
+  if (Q.get('hud') === '0') hud.hidden = true;
+  if (!tl) say((Q.get('state') || 'assembled') + ' · ' + (Q.get('mood') || 'neutral'));
+  // ?check=tl:label:part → compare rectAt with the rendered DOM box
+  if (Q.get('check')) {
+    var c = Q.get('check').split(':'), r = m.rectAt(c[0], c[1], c[2]);
+    m.seek(c[0], c[1]);
+    var node = c[2] === 'page' ? m.N.page.firstChild : m.N.hinge.firstChild.firstChild;
+    var b = node.getBoundingClientRect(), o = box.getBoundingClientRect(), live = m.rect(c[2]);
+    console.log('CHECK ' + JSON.stringify({ rectAt: r, rectNow: live, dom: { x: b.left - o.left, y: b.top - o.top, width: b.width, height: b.height } }));
+  }
+  // ?perf=1 → timings for rectAt (uncached) and a scrubbed frame (timeline progress + render)
+  if (Q.get('perf')) {
+    var now = function () { return performance.now(); }, res = {};
+    ['open:handoff:page', 'dive:handoff:cover', 'relief:stamp:body'].forEach(function (k) {
+      var c = k.split(':'), t0 = now(), n = 20;
+      for (var i = 0; i < n; i++) { m._rcache = {}; m.rectAt(c[0], c[1], c[2]); }
+      res['rectAt ' + k] = +((now() - t0) / n).toFixed(3);
+    });
+    var b = { clone: 0, state: 0, make: 0, progress: 0 }, S, only, tlx, k;
+    for (k = 0; k < 40; k++) {
+      var a0 = now(); S = { }; Object.keys(m.R).forEach(function (n) { S[n] = Object.assign({}, m.R[n]); });
+      only = new Set([S.root, S.shift, S.zoom, S.cover, S.back, S.face]);
+      var a1 = now(); m._applyState(S, 'assembled', false, only);
+      var a2 = now(); tlx = m._make('open', S, { mood: 'neutral', eye: 'oval', mouth: 'smirk', rib: 1, marks: [] }, {}, true, only);
+      var a3 = now(); tlx.progress(1); tlx.kill();
+      var a4 = now();
+      if (k >= 10) { b.clone += a1 - a0; b.state += a2 - a1; b.make += a3 - a2; b.progress += a4 - a3; }
+    }
+    Object.keys(b).forEach(function (x) { res['open/' + x] = +(b[x] / 30).toFixed(3); });
+    res['open tweens'] = tlx.getChildren(true, true, true).length;
+    var t1 = now(); m.rectAt('open', 'handoff', 'page'); res['rectAt cached'] = +(now() - t1).toFixed(4);
+    var tl2 = useTl('open'), t2 = now(), N = 300;
+    for (var j = 0; j < N; j++) { tl2.progress((j % 100) / 100); m._onTick(0); }
+    res['scrub frame (progress+render)'] = +((now() - t2) / N).toFixed(3);
+    console.log('PERF ' + JSON.stringify(res));
+  }
+  requestAnimationFrame(function () {
+    if (rectFn) showRect(rectFn);
+    document.body.dataset.ready = '1';
+    var wide = [].slice.call(document.querySelectorAll('body *')).filter(function (e) { var r = e.getBoundingClientRect(); return r.right > innerWidth + 1 && !e.closest('svg'); }).slice(0, 6).map(function (e) { return e.tagName + '.' + e.className + ':' + Math.round(e.getBoundingClientRect().right); });
+    console.log('LAB_READY ' + JSON.stringify({ errors: errors, nodes: m.el.querySelectorAll('*').length, vw: innerWidth, sw: document.documentElement.scrollWidth, wide: wide }));
+  });
+}());
+</script>
+</body>
+</html>

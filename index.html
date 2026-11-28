@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="no-js">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -16,283 +16,301 @@
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=51" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=52" />
+  <script>
+    // Before first paint: mark JS and reduced motion so the CSS can hold the
+    // animated states and nothing flashes in its final place first.
+    (function (d) {
+      var c = d.documentElement.classList;
+      c.remove('no-js'); c.add('js');
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) c.add('rm');
+      if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
+        window.__bgErrors = [];
+        window.addEventListener('error', function (e) { window.__bgErrors.push(String(e.message) + ' @ ' + (e.filename || '') + ':' + (e.lineno || '')); });
+      }
+    })(document);
+  </script>
+  <script src="/assets/vendor/gsap/gsap.min.js" defer></script>
+  <script src="/assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="/assets/vendor/gsap/CustomEase.min.js" defer></script>
+  <script src="/assets/vendor/gsap/MorphSVGPlugin.min.js" defer></script>
+  <script src="/assets/vendor/gsap/SplitText.min.js" defer></script>
+  <script src="/assets/js/mascot.js?v=1" defer></script>
+  <script src="/script.js?v=53" defer></script>
 </head>
-<body>
+<body class="on-black">
+  <a class="skip" href="#como-funciona" data-i18n="open.skip">Pular a abertura</a>
+
   <header class="nav" data-nav>
-    <a class="brand" href="/" aria-label="BrainGym">
-      <img src="/assets/brand/logo-light.png" alt="braingym" width="178" height="30" />
-    </a>
-    <nav class="nav__links" aria-label="Seções">
-      <a href="#como-funciona" data-i18n="nav.how">Como funciona</a>
-      <a href="#recursos" data-i18n="nav.features">Recursos</a>
-      <a href="#pro" data-i18n="nav.pro">PRO</a>
-    </nav>
-    <div class="nav__end">
-      <div class="lang" role="group" aria-label="Idioma">
-        <button type="button" data-lang="pt" class="is-active">PT</button>
-        <button type="button" data-lang="en">EN</button>
+    <div class="nav__bar">
+      <a class="brand" href="/" aria-label="BrainGym">
+        <img src="/assets/brand/logo-light.png" alt="braingym" width="178" height="30" decoding="async" />
+      </a>
+      <nav class="nav__links" aria-label="Seções">
+        <a class="link" href="#como-funciona" data-i18n="nav.how">Como funciona</a>
+        <a class="link" href="#recursos" data-i18n="nav.features">Recursos</a>
+        <a class="link" href="#pro" data-i18n="nav.pro">PRO</a>
+      </nav>
+      <div class="nav__end">
+        <div class="lang" role="group" aria-label="Idioma">
+          <button type="button" data-lang="pt" aria-pressed="true">PT</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="btn btn--sm" href="#baixar" data-i18n="nav.download">Baixar</a>
+        <button class="nav__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-open data-i18n="menu.open">Menu</button>
       </div>
-      <a class="btn btn--small" href="#baixar" data-i18n="nav.download">Baixar</a>
     </div>
   </header>
 
-  <div class="scrollbar" aria-hidden="true"><span data-scrollbar></span></div>
+  <div class="menu on-black" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden data-menu>
+    <div class="menu__top">
+      <a class="brand" href="/" aria-label="BrainGym"><img src="/assets/brand/logo-light.png" alt="braingym" width="142" height="24" decoding="async" /></a>
+      <button class="nav__menu" type="button" data-menu-close data-i18n="menu.close">Fechar</button>
+    </div>
+    <nav class="menu__links" aria-label="Seções">
+      <a class="t-title" href="#como-funciona" data-menu-link><span class="mask"><span data-i18n="nav.how">Como funciona</span></span></a>
+      <a class="t-title" href="#recursos" data-menu-link><span class="mask"><span data-i18n="nav.features">Recursos</span></span></a>
+      <a class="t-title" href="#pro" data-menu-link><span class="mask"><span data-i18n="nav.pro">PRO</span></span></a>
+    </nav>
+    <div class="menu__foot" data-menu-foot>
+      <div class="lang" role="group" aria-label="Idioma">
+        <button type="button" data-lang="pt" aria-pressed="true">PT</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="btn" href="https://apps.apple.com/app/id6834921239" target="_blank" rel="noopener" data-store data-i18n="hero.cta">Baixar grátis</a>
+    </div>
+  </div>
 
-  <main>
-    <!-- 1 · Opening: the mascot puts itself together as you scroll -->
-    <section class="s-open" data-scene="open" aria-label="BrainGym">
-      <div class="s-open__sticky">
-        <p class="s-open__intro overline" data-open-intro data-i18n="open.intro">Cada dia conta.</p>
-        <svg class="s-open__mark" data-open-mark viewBox="-20 20 440 450" aria-hidden="true">
-          <defs>
-            <clipPath id="om-pages"><rect x="96" y="120" width="236" height="270" rx="30"/></clipPath>
-            <clipPath id="om-cover"><rect x="96" y="110" width="200" height="290" rx="34"/></clipPath>
-            <clipPath id="om-mouth"><path d="M168 280 Q200 292 232 276 Q238 276 237 282 Q233 314 200 316 Q168 314 165 285 Q165 279 168 280 Z"/></clipPath>
-          </defs>
-          <g data-part="legs" fill="#2FB03A">
-            <rect x="150" y="380" width="30" height="62" rx="15"/><ellipse cx="165" cy="446" rx="30" ry="14"/>
-            <rect x="228" y="380" width="30" height="62" rx="15"/><ellipse cx="243" cy="446" rx="30" ry="14"/>
-          </g>
-          <g data-part="armL"><line x1="108" y1="262" x2="42.9" y2="327.1" stroke="#2FB03A" stroke-width="34" stroke-linecap="round"/><circle cx="42.9" cy="327.1" r="24" fill="#2FB03A"/></g>
-          <g data-part="armR"><line x1="330" y1="262" x2="395.1" y2="327.1" stroke="#2FB03A" stroke-width="34" stroke-linecap="round"/><circle cx="395.1" cy="327.1" r="24" fill="#2FB03A"/></g>
-          <g data-part="back">
-            <rect x="96" y="110" width="244" height="290" rx="36" fill="#1F8F3A"/>
-            <g clip-path="url(#om-pages)">
-              <rect x="292" y="100" width="40" height="300" fill="#FFF7E8"/>
-              <rect x="302" y="100" width="2" height="300" fill="#E2D2B4"/><rect x="311" y="100" width="2" height="300" fill="#E2D2B4"/>
-              <rect x="319" y="100" width="2" height="300" fill="#E2D2B4"/><rect x="326" y="100" width="2" height="300" fill="#E2D2B4"/>
-              <rect x="292" y="100" width="9" height="300" fill="#EFE2C9"/>
-            </g>
-          </g>
-          <g data-part="ribbon"><path d="M306 126 V58 L316 66 L326 58 V126 Z" fill="#1C5240"/></g>
-          <g data-part="cover" clip-path="url(#om-cover)">
-            <rect x="96" y="110" width="200" height="290" fill="#45D02E"/>
-            <path class="shade" d="M96 110 H296 V132 C240 136 160 140 96 150 Z" fill="#6EE03C"/>
-            <rect class="shade" x="114" y="122" width="62" height="9" rx="4.5" fill="#8EEA62" transform="rotate(-5 145 126)"/>
-            <path class="shade" d="M96 400 V376 C160 368 240 368 296 372 V400 Z" fill="#2FB03A"/>
-            <rect class="shade" x="286" y="110" width="10" height="290" fill="#2FA62A"/>
-          </g>
-          <g data-part="browL" fill="#17201B"><polygon points="141.6,201.0 177.5,205.5 178.5,192.5 142.4,191.0"/><circle cx="142" cy="196" r="5"/><circle cx="178" cy="199" r="6.5"/></g>
-          <g data-part="browR" fill="#17201B"><polygon points="256.8,175.1 220.4,182.7 223.6,195.3 259.2,184.9"/><circle cx="258" cy="180" r="5"/><circle cx="222" cy="189" r="6.5"/></g>
-          <g data-part="eyeL"><g class="blink"><ellipse cx="161" cy="236" rx="22" ry="28" fill="#17201B"/><ellipse cx="168" cy="226" rx="7.5" ry="8" fill="#fff"/><circle cx="153" cy="245" r="3" fill="#fff"/></g></g>
-          <g data-part="eyeR"><g class="blink"><ellipse cx="238" cy="236" rx="22" ry="28" fill="#17201B"/><ellipse cx="245" cy="226" rx="7.5" ry="8" fill="#fff"/><circle cx="230" cy="245" r="3" fill="#fff"/></g></g>
-          <g data-part="mouth">
-            <path d="M168 280 Q200 292 232 276 Q238 276 237 282 Q233 314 200 316 Q168 314 165 285 Q165 279 168 280 Z" fill="#17201B"/>
-            <g clip-path="url(#om-mouth)"><ellipse cx="201" cy="318" rx="24" ry="14" fill="#FF8D8D"/></g>
-          </g>
-        </svg>
-        <div class="s-open__copy" data-open-copy>
-          <h1 class="display display--hero">
-            <span data-i18n="hero.title1">Cada dia</span>
-            <em data-i18n="hero.title2">conta.</em>
+  <main id="main">
+    <!-- 1 · Opening (black → green). The mascot puts itself together, sits on
+         the title, then dives at the camera until its cover is the green. -->
+    <section class="s-open" data-scene="open" aria-labelledby="hero-title">
+      <div class="s-open__stage stage">
+        <div class="s-open__mascot mbox" data-mascot="open"></div>
+        <noscript><img class="s-open__mascot mbox" src="/assets/brand/mascot/neutro.svg" alt="" width="440" height="450" /></noscript>
+        <div class="s-open__copy">
+          <h1 class="t-mega s-open__title" id="hero-title" data-tight>
+            <span class="l1" data-i18n="hero.title1">Cada dia</span>
+            <span class="l2" data-i18n="hero.title2">conta.</span>
           </h1>
-          <p class="lead" data-i18n="hero.lead">Estude, faça check-in com uma foto e veja sua sequência crescer. Com amigos do lado, fica bem mais difícil parar.</p>
-          <div class="hero__cta">
-            <a class="store" href="https://apps.apple.com/app/id6834921239" target="_blank" rel="noopener" aria-label="Baixar na App Store" data-store>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.3-.88-2.32-3.52zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.68-.92 2.67.97.08 1.96-.49 2.56-1.22z"/></svg>
-              <span><small data-i18n="hero.store_small">Baixar na</small><strong>App Store</strong></span>
-            </a>
-            <a class="link-arrow" href="#como-funciona" data-i18n="hero.how">Ver como funciona</a>
+          <div class="s-open__aside">
+            <p class="t-body s-open__lead" data-i18n="hero.lead">Estude, faça check-in com uma foto e veja sua sequência crescer. Com amigos do lado, fica bem mais difícil parar.</p>
+            <div class="actions">
+              <span class="mask mask--pad"><a class="btn" href="https://apps.apple.com/app/id6834921239" target="_blank" rel="noopener" data-store data-i18n="hero.cta">Baixar grátis</a></span>
+              <span class="mask mask--pad"><a class="link link--arrow" href="#como-funciona" data-i18n="hero.how">Ver como funciona</a></span>
+            </div>
           </div>
         </div>
-        <p class="s-open__hint" data-open-hint><span data-i18n="open.hint">Role para montar</span><i aria-hidden="true"></i></p>
-        <!-- The mascot's cover, grown until it is the next scene's green. -->
-        <div class="s-open__grow" data-open-grow aria-hidden="true"></div>
+        <p class="s-open__hint t-label" aria-hidden="true"><span class="mask"><span><span data-i18n="open.hint">Role para montar</span></span></span><i></i></p>
+        <div class="grow grow--green" data-grow="green" aria-hidden="true"></div>
       </div>
     </section>
 
-    <!-- 2 · How a day works, scrubbed by scroll -->
-    <section class="s-day" id="como-funciona" data-scene="day">
-      <div class="s-day__sticky">
+    <!-- 2 · One day at a time (green → white). 07:40 study, 08:05 photo,
+         23:59 streak, then 00:00: the book opens and its white page grows. -->
+    <section class="s-day on-green" id="como-funciona" data-scene="day" aria-labelledby="how-title">
+      <div class="s-day__stage stage">
+        <div class="s-day__head" data-day-head>
+          <p class="t-label s-day__label"><span class="mask"><span data-i18n="how.overline">Como funciona</span></span></p>
+          <h2 class="t-display s-day__title" id="how-title" data-i18n="how.title">Um dia de cada vez.</h2>
+        </div>
+
         <div class="s-day__text">
-          <p class="overline" data-i18n="how.overline">Como funciona</p>
-          <h2 class="title" data-i18n="how.title">Um dia de cada vez.</h2>
+          <p class="t-title s-day__time" aria-hidden="true"><span class="mask"><span class="odo" data-odo-time></span></span></p>
           <ol class="s-day__steps">
-            <li data-day-step="0">
-              <span class="n">01</span>
-              <div><h3 data-i18n="how.s1.title">Estude</h3><p data-i18n="how.s1.body">Ligue o cronômetro ou registre depois. Vale qualquer matéria: vestibular, faculdade, idiomas, programação.</p></div>
+            <li class="s-day__step" data-step>
+              <span class="sr-only" data-i18n="day.t1">07:40</span>
+              <h3 class="t-sub" data-i18n="how.s1.title">Estude</h3>
+              <p class="t-body" data-i18n="how.s1.body">Ligue o cronômetro ou registre depois. Vale qualquer matéria: vestibular, faculdade, idiomas, programação.</p>
             </li>
-            <li data-day-step="1">
-              <span class="n">02</span>
-              <div><h3 data-i18n="how.s2.title">Faça check-in com foto</h3><p data-i18n="how.s2.body">Uma foto da sua mesa, tirada na hora, prova que o estudo aconteceu. Nada de marcar e esquecer.</p></div>
+            <li class="s-day__step" data-step>
+              <span class="sr-only" data-i18n="day.t2">08:05</span>
+              <h3 class="t-sub" data-i18n="how.s2.title">Faça check-in com foto</h3>
+              <p class="t-body" data-i18n="how.s2.body">Uma foto da sua mesa, tirada na hora, prova que o estudo aconteceu. Nada de marcar e esquecer.</p>
             </li>
-            <li data-day-step="2">
-              <span class="n">03</span>
-              <div><h3 data-i18n="how.s3.title">Mantenha a sequência</h3><p data-i18n="how.s3.body">Um check-in por dia soma na sua sequência. O dia vira à meia-noite no seu fuso, e a gente te lembra se ele ainda estiver em aberto.</p></div>
+            <li class="s-day__step" data-step>
+              <span class="sr-only" data-i18n="day.t3">23:59</span>
+              <h3 class="t-sub" data-i18n="how.s3.title">Mantenha a sequência</h3>
+              <p class="t-body" data-i18n="how.s3.body">Um check-in por dia soma na sua sequência. O dia vira à meia-noite no seu fuso, e a gente te lembra se ele ainda estiver em aberto.</p>
             </li>
           </ol>
         </div>
 
-        <div class="stage" aria-hidden="true">
-          <div class="stage__layer" data-day-layer="0">
-            <p class="stage__label"><span class="dot"></span><span data-i18n="stage.subject">Matemática · foco</span></p>
-            <div class="ring">
-              <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="ring__track"/><circle cx="60" cy="60" r="54" class="ring__fill" data-day-ring/></svg>
-              <span class="ring__time" data-day-clock>25:00</span>
-            </div>
-          </div>
-          <div class="stage__layer" data-day-layer="1">
-            <div class="desk" data-day-photo>
-              <div class="desk__img">
-                <svg viewBox="0 0 64 48" aria-hidden="true"><rect x="10" y="10" width="9" height="30" rx="2"/><rect x="21" y="16" width="8" height="24" rx="2"/><rect x="31" y="6" width="10" height="34" rx="2"/><rect x="43" y="13" width="9" height="27" rx="2" transform="rotate(8 47 40)"/><rect x="4" y="40" width="56" height="3" rx="1.5" opacity=".5"/></svg>
-              </div>
-              <span class="desk__flash" data-day-flash></span>
-              <span class="desk__check" data-day-check>✓</span>
-            </div>
-          </div>
-          <div class="stage__layer" data-day-layer="2">
-            <img class="streak__mascot" src="/assets/brand/mascot/comemorando.svg" alt="" width="88" height="90" data-day-mascot />
-            <div class="streak">
-              <span class="streak__n" data-day-count>0</span>
-              <span class="streak__label" data-i18n="stage.days">dias de sequência</span>
-              <div class="streak__week" data-day-week></div>
-            </div>
-          </div>
-        </div>
-        <!-- The mascot comes back, closes its face, opens its cover, and the
-             white page inside grows into the page the features are on. -->
-        <div class="s-day__book" data-day-book aria-hidden="true">
-  <svg class="s-day__mascot" data-day-mascot-book viewBox="-20 20 440 450" aria-hidden="true">
-            <defs>
-              <clipPath id="bk-pages"><rect x="96" y="120" width="236" height="270" rx="30"/></clipPath>
-              <clipPath id="bk-cover"><rect x="96" y="110" width="200" height="290" rx="34"/></clipPath>
-              <clipPath id="bk-mouth"><path d="M168 280 Q200 292 232 276 Q238 276 237 282 Q233 314 200 316 Q168 314 165 285 Q165 279 168 280 Z"/></clipPath>
-            </defs>
-            <g data-bpart="legs" fill="#2FB03A">
-              <rect x="150" y="380" width="30" height="62" rx="15"/><ellipse cx="165" cy="446" rx="30" ry="14"/>
-              <rect x="228" y="380" width="30" height="62" rx="15"/><ellipse cx="243" cy="446" rx="30" ry="14"/>
-            </g>
-            <g data-bpart="armL"><line x1="108" y1="262" x2="42.9" y2="327.1" stroke="#2FB03A" stroke-width="34" stroke-linecap="round"/><circle cx="42.9" cy="327.1" r="24" fill="#2FB03A"/></g>
-            <g data-bpart="armR"><line x1="330" y1="262" x2="395.1" y2="327.1" stroke="#2FB03A" stroke-width="34" stroke-linecap="round"/><circle cx="395.1" cy="327.1" r="24" fill="#2FB03A"/></g>
-            <g data-bpart="back">
-              <rect x="96" y="110" width="244" height="290" rx="36" fill="#1F8F3A"/>
-              <g clip-path="url(#bk-pages)">
-                <rect x="292" y="100" width="40" height="300" fill="#FFF7E8"/>
-                <rect x="302" y="100" width="2" height="300" fill="#E2D2B4"/><rect x="311" y="100" width="2" height="300" fill="#E2D2B4"/>
-                <rect x="319" y="100" width="2" height="300" fill="#E2D2B4"/><rect x="326" y="100" width="2" height="300" fill="#E2D2B4"/>
-                <rect x="292" y="100" width="9" height="300" fill="#EFE2C9"/>
-              </g>
-            </g>
-            <g data-bpart="ribbon"><path d="M306 126 V58 L316 66 L326 58 V126 Z" fill="#1C5240"/></g>
-            <g data-bpart="cover" clip-path="url(#bk-cover)">
-              <rect x="96" y="110" width="200" height="290" fill="#45D02E"/>
-              <path class="shade" d="M96 110 H296 V132 C240 136 160 140 96 150 Z" fill="#6EE03C"/>
-              <rect class="shade" x="114" y="122" width="62" height="9" rx="4.5" fill="#8EEA62" transform="rotate(-5 145 126)"/>
-              <path class="shade" d="M96 400 V376 C160 368 240 368 296 372 V400 Z" fill="#2FB03A"/>
-              <rect class="shade" x="286" y="110" width="10" height="290" fill="#2FA62A"/>
-            </g>
-            <g data-bpart="browL" fill="#17201B"><polygon points="141.6,201.0 177.5,205.5 178.5,192.5 142.4,191.0"/><circle cx="142" cy="196" r="5"/><circle cx="178" cy="199" r="6.5"/></g>
-            <g data-bpart="browR" fill="#17201B"><polygon points="256.8,175.1 220.4,182.7 223.6,195.3 259.2,184.9"/><circle cx="258" cy="180" r="5"/><circle cx="222" cy="189" r="6.5"/></g>
-            <g data-bpart="eyeL"><g><ellipse cx="161" cy="236" rx="22" ry="28" fill="#17201B"/><ellipse cx="168" cy="226" rx="7.5" ry="8" fill="#fff"/><circle cx="153" cy="245" r="3" fill="#fff"/></g></g>
-            <g data-bpart="eyeR"><g><ellipse cx="238" cy="236" rx="22" ry="28" fill="#17201B"/><ellipse cx="245" cy="226" rx="7.5" ry="8" fill="#fff"/><circle cx="230" cy="245" r="3" fill="#fff"/></g></g>
-            <g data-bpart="mouth">
-              <path d="M168 280 Q200 292 232 276 Q238 276 237 282 Q233 314 200 316 Q168 314 165 285 Q165 279 168 280 Z" fill="#17201B"/>
-              <g clip-path="url(#bk-mouth)"><ellipse cx="201" cy="318" rx="24" ry="14" fill="#FF8D8D"/></g>
-            </g>
+        <div class="card on-black" data-card aria-hidden="true">
+          <p class="card__label t-small"><span class="mask"><span class="card__labelin" data-card-label><span class="dot"></span><span data-i18n="stage.subject">Matemática · foco</span></span></span></p>
+          <p class="card__timer"><span class="mask"><span data-timer>25:00</span></span></p>
+          <div class="card__desk" data-desk>
+          <svg class="card__svg" viewBox="0 0 380 470" data-card-svg>
+            <circle class="card__track" cx="190" cy="250" r="118" data-ring-track />
+            <path class="card__ring" data-ring d="M190 132 A118 118 0 1 1 189.99 132 Z" />
           </svg>
-          <div class="s-day__page" data-day-page></div>
-          <div class="s-day__cover" data-day-cover></div>
+          <div class="card__photo" data-photo>
+            <svg viewBox="0 0 64 80" aria-hidden="true"><rect width="64" height="80" fill="#161A18"/><g fill="#45D02E"><rect x="10" y="26" width="9" height="34" rx="2"/><rect x="21" y="32" width="8" height="28" rx="2"/><rect x="31" y="20" width="10" height="40" rx="2"/><rect x="43" y="29" width="9" height="31" rx="2" transform="rotate(8 47 60)"/></g><rect x="4" y="60" width="56" height="3" rx="1.5" fill="#FFFFFF"/></svg>
+          </div>
+          <span class="card__check" data-check><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#161A18" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <span class="card__flash" data-flash></span>
+          <div class="card__streak" data-streak>
+            <p class="card__count"><span class="mask"><span class="odo" data-odo-count></span></span></p>
+            <p class="card__days t-small"><span class="mask"><span data-i18n="stage.days">dias de sequência</span></span></p>
+            <div class="card__week" data-week></div>
+          </div>
+        </div>
+
+        <img class="s-day__cheer" src="/assets/brand/mascot/comemorando.svg" alt="" width="440" height="450" decoding="async" aria-hidden="true" />
+        <div class="s-day__night">
+          <p class="t-mega s-day__clock" aria-hidden="true"><span class="mask"><span class="odo" data-odo-clock></span></span></p>
+          <span class="sr-only" data-i18n="night.clock">00:00</span>
+          <div class="s-day__mascot mbox" data-mascot="day"></div>
+          <noscript><img class="s-day__mascot mbox" src="/assets/brand/mascot/comemorando.svg" alt="" width="440" height="450" /></noscript>
+          <div class="grow grow--white" data-grow="white" aria-hidden="true"></div>
+          <p class="t-sub s-day__line" data-i18n="night.line">Amanhã é página nova.</p>
         </div>
       </div>
     </section>
 
-    <!-- 3 · Features: a pinned phone changes screen as each chapter passes -->
-    <section class="s-feat" id="recursos" data-scene="feat">
-      <div class="s-feat__chapters">
-        <article class="chapter" data-chapter="0">
-          <p class="overline" data-i18n="f1.overline">Sequência</p>
-          <h2 class="title" data-i18n="f1.title">Não quebre a corrente.</h2>
-          <p class="lead" data-i18n="f1.body">Quando o dia ainda está em aberto, o app mostra quanto tempo falta até a meia-noite. Uma foto e o dia está garantido.</p>
-          <div class="chapter__phone phone"><img src="/assets/app/02-home-atrisk-2d.webp" alt="" loading="lazy" width="660" height="1434" /></div>
-        </article>
-        <article class="chapter" data-chapter="1">
-          <p class="overline" data-i18n="f2.overline">Desafios</p>
-          <h2 class="title" data-i18n="f2.title">Desafie sua turma.</h2>
-          <p class="lead" data-i18n="f2.body">Crie um desafio, chame a turma com um link pelo WhatsApp e marque encontros de estudo, online ou presenciais. Ranking e meta da semana para manter todo mundo no ritmo.</p>
-          <div class="chapter__phone phone"><img src="/assets/app/03-challenge-2d.webp" alt="" loading="lazy" width="660" height="1434" /></div>
-        </article>
-        <article class="chapter" data-chapter="2">
-          <p class="overline" data-i18n="f3.overline">Feed</p>
-          <h2 class="title" data-i18n="f3.title">Ninguém estuda sozinho.</h2>
-          <p class="lead" data-i18n="f3.body">Siga quem te motiva e veja primeiro quem estuda com você. Reaja aos check-ins, ou segure o ⚡ para responder com uma selfie.</p>
-          <div class="chapter__phone phone"><img src="/assets/app/04-feed-2d.webp" alt="" loading="lazy" width="660" height="1434" /></div>
-        </article>
-        <article class="chapter" data-chapter="3">
-          <p class="overline" data-i18n="f4.overline">Progresso</p>
-          <h2 class="title" data-i18n="f4.title">Seu progresso, dia a dia.</h2>
-          <p class="lead" data-i18n="f4.body">Mapa de estudos do ano, recordes, nível e conquistas. Tudo no seu perfil, para ver o quanto você já andou.</p>
-          <div class="chapter__phone phone"><img src="/assets/app/05-profile-2d.webp" alt="" loading="lazy" width="660" height="1434" /></div>
-        </article>
-        <!-- The phone grows until its black frame is the whole screen. -->
-        <div class="s-feat__exit" data-feat-exit aria-hidden="true"><div class="s-feat__exit-stick"><div class="s-feat__exit-shape" data-feat-exit-shape></div></div></div>
-      </div>
-      <div class="s-feat__pin" aria-hidden="true">
-        <div class="phone s-feat__phone" data-feat-phone>
-          <img src="/assets/app/02-home-atrisk-2d.webp" alt="" data-feat-screen="0" class="is-on" />
-          <img src="/assets/app/03-challenge-2d.webp" alt="" data-feat-screen="1" loading="lazy" />
-          <img src="/assets/app/04-feed-2d.webp" alt="" data-feat-screen="2" loading="lazy" />
-          <img src="/assets/app/05-profile-2d.webp" alt="" data-feat-screen="3" loading="lazy" />
+    <!-- 3 · Features (white → black). Native scroll; on wide screens a phone
+         stays at the right and changes screen. It then goes dark and its
+         black frame grows into the night the page ends on. -->
+    <section class="s-feat on-white" id="recursos" data-scene="feat">
+      <div class="s-feat__layer" aria-hidden="true">
+        <div class="s-feat__rig" data-rig>
+          <div class="s-feat__mascot mbox" data-mascot="feat"></div>
+          <div class="phone" data-phone>
+            <span class="phone__shadow" data-phone-shadow></span>
+            <div class="phone__screen">
+              <img src="/assets/app/02-home-atrisk-2d.webp" alt="" width="660" height="1434" loading="lazy" decoding="async" data-screen />
+              <img src="/assets/app/03-challenge-2d.webp" alt="" width="660" height="1434" loading="lazy" decoding="async" data-screen />
+              <img src="/assets/app/04-feed-2d.webp" alt="" width="660" height="1434" loading="lazy" decoding="async" data-screen />
+              <img src="/assets/app/05-profile-2d.webp" alt="" width="660" height="1434" loading="lazy" decoding="async" data-screen />
+            </div>
+          </div>
+          <p class="sticker" data-sticker><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span data-i18n="pill.ends">Termina em 1h30min</span></p>
+          <p class="sticker" data-sticker><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z M12 13v4 M8 20h8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="f2.sticker">2º lugar · 14 check-ins</span></p>
+          <p class="sticker" data-sticker><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2L5 13.5h6L9.5 22 19 9.5h-6.2z" fill="currentColor"/></svg><span data-i18n="f3.sticker">+1 da Ana</span></p>
+          <p class="sticker" data-sticker><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1 3.2 5.5 5.6 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.4 1.2-3.9 2.4-5 .2 1.8 1 2.9 2.1 3.4C10.8 8.5 11 5.2 12 2.5z" fill="currentColor"/></svg><span data-i18n="f4.sticker">Recorde: 31 dias</span></p>
         </div>
-        <p class="s-feat__pill" data-feat-pill>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-          <span data-i18n="pill.ends">Termina em 1h30min</span>
-        </p>
       </div>
+
+      <article class="chapter" data-chapter>
+        <div class="chapter__text">
+          <p class="t-label"><span class="mask"><span data-i18n="f1.overline">Sequência</span></span></p>
+          <h2 class="t-display" data-i18n="f1.title">Não quebre a corrente.</h2>
+          <p class="t-body" data-i18n="f1.body">Quando o dia ainda está em aberto, o app mostra quanto tempo falta até a meia-noite. Uma foto e o dia está garantido.</p>
+        </div>
+        <div class="chapter__shot" aria-hidden="true">
+          <div class="phone phone--cut"><span class="phone__shadow"></span><div class="phone__screen"><img src="/assets/app/02-home-atrisk-2d.webp" alt="" width="660" height="1434" loading="lazy" decoding="async" /></div></div>
+          <p class="sticker"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span data-i18n="pill.ends">Termina em 1h30min</span></p>
+        </div>
+      </article>
+      <article class="chapter" data-chapter>
+        <div class="chapter__text">
+          <p class="t-label"><span class="mask"><span data-i18n="f2.overline">Desafios</span></span></p>
+          <h2 class="t-display" data-i18n="f2.title">Desafie sua turma.</h2>
+          <p class="t-body" data-i18n="f2.body">Crie um desafio, chame a turma com um link pelo WhatsApp e marque encontros de estudo, online ou presenciais. Ranking e meta da semana para manter todo mundo no ritmo.</p>
+        </div>
+        <div class="chapter__shot" aria-hidden="true">
+          <div class="phone phone--cut"><span class="phone__shadow"></span><div class="phone__screen"><img src="/assets/app/03-challenge-2d.webp" alt="" width="660" height="1434" loading="lazy" decoding="async" /></div></div>
+          <p class="sticker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z M12 13v4 M8 20h8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="f2.sticker">2º lugar · 14 check-ins</span></p>
+        </div>
+      </article>
+      <article class="chapter" data-chapter>
+        <div class="chapter__text">
+          <p class="t-label"><span class="mask"><span data-i18n="f3.overline">Feed</span></span></p>
+          <h2 class="t-display" data-i18n="f3.title">Ninguém estuda sozinho.</h2>
+          <p class="t-body" data-i18n="f3.body">Siga quem te motiva e veja primeiro quem estuda com você. Reaja aos check-ins, ou segure o ⚡︎ para responder com uma selfie.</p>
+        </div>
+        <div class="chapter__shot" aria-hidden="true" data-feat-slot>
+          <div class="phone phone--cut"><span class="phone__shadow"></span><div class="phone__screen"><img src="/assets/app/04-feed-2d.webp" alt="" width="660" height="1434" loading="lazy" decoding="async" /></div></div>
+          <p class="sticker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2L5 13.5h6L9.5 22 19 9.5h-6.2z" fill="currentColor"/></svg><span data-i18n="f3.sticker">+1 da Ana</span></p>
+        </div>
+      </article>
+      <article class="chapter chapter--last" data-chapter>
+        <div class="chapter__text">
+          <p class="t-label"><span class="mask"><span data-i18n="f4.overline">Progresso</span></span></p>
+          <h2 class="t-display" data-i18n="f4.title">Seu progresso, dia a dia.</h2>
+          <p class="t-body" data-i18n="f4.body">Mapa de estudos do ano, recordes, nível e conquistas. Tudo no seu perfil, para ver o quanto você já andou.</p>
+        </div>
+        <div class="chapter__shot" aria-hidden="true">
+          <div class="phone phone--cut" data-cut-last><span class="phone__shadow"></span><div class="phone__screen"><img src="/assets/app/05-profile-2d.webp" alt="" width="660" height="1434" loading="lazy" decoding="async" data-cut-screen /></div></div>
+          <p class="sticker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1 3.2 5.5 5.6 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.4 1.2-3.9 2.4-5 .2 1.8 1 2.9 2.1 3.4C10.8 8.5 11 5.2 12 2.5z" fill="currentColor"/></svg><span data-i18n="f4.sticker">Recorde: 31 dias</span></p>
+        </div>
+        <div class="grow grow--black" data-grow="black" aria-hidden="true"></div>
+      </article>
     </section>
 
-    <!-- PRO -->
-    <section class="section pro" id="pro">
-      <div class="pro__card reveal">
-        <div class="pro__copy">
-          <p class="chip">BrainGym PRO</p>
-          <h2 class="title" data-i18n="pro.title">Um dia ruim não apaga sua sequência.</h2>
-          <p class="lead" data-i18n="pro.body">O PRO protege sua sequência uma vez por semana e libera tudo para quem leva o estudo a sério.</p>
-          <ul class="pro__list">
-            <li data-i18n="pro.l1">Proteção da sequência, 1 vez por semana</li>
-            <li data-i18n="pro.l2">Matérias e desafios ilimitados</li>
-            <li data-i18n="pro.l3">Desafios com até 50 pessoas</li>
-            <li data-i18n="pro.l4">Estatísticas avançadas e histórico completo de fotos</li>
-            <li data-i18n="pro.l5">Ranking global e selo PRO no perfil</li>
+    <!-- 4 · PRO (black). A week chain with one empty day: the mascot shakes
+         over it until the protection seal is stamped in. -->
+    <section class="s-pro on-black" id="pro" data-scene="pro" aria-labelledby="pro-title">
+      <div class="s-pro__stage stage">
+        <div class="s-pro__top">
+        <div class="s-pro__head">
+          <p class="chip t-small" data-chip data-i18n="pro.chip">BrainGym PRO</p>
+          <h2 class="t-display" id="pro-title" data-i18n-html="pro.title">Um dia ruim <em>não apaga</em> sua sequência.</h2>
+        </div>
+        <div class="s-pro__visual" aria-hidden="true">
+          <div class="s-pro__slot"><div class="s-pro__mascot mbox" data-mascot="pro"></div></div>
+          <noscript><img class="s-pro__fallback" src="/assets/brand/mascot/neutro.svg" alt="" width="440" height="450" /></noscript>
+          <ol class="chain" data-chain>
+            <li><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#45D02E"/><path d="M13 22.5l6 6 12-13" fill="none" stroke="#161A18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+            <li><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#45D02E"/><path d="M13 22.5l6 6 12-13" fill="none" stroke="#161A18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+            <li><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#45D02E"/><path d="M13 22.5l6 6 12-13" fill="none" stroke="#161A18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+            <li><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#45D02E"/><path d="M13 22.5l6 6 12-13" fill="none" stroke="#161A18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+            <li class="chain__gap">
+              <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20.5" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="6 4"/></svg>
+              <span class="chain__seal" data-seal><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#45D02E"/><g stroke="#161A18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M22 10v24M11.6 16l20.8 12M11.6 28l20.8-12"/><path d="M18.5 11.5L22 14l3.5-2.5M18.5 32.5L22 30l3.5 2.5"/></g></svg></span>
+              <span class="chain__stamp t-small" data-stamp><span class="mask"><span data-i18n="pro.stamp">Protegido</span></span></span>
+            </li>
+            <li><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#45D02E"/><path d="M13 22.5l6 6 12-13" fill="none" stroke="#161A18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+            <li><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#45D02E"/><path d="M13 22.5l6 6 12-13" fill="none" stroke="#161A18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+          </ol>
+        </div>
+        </div>
+        <div class="s-pro__copy">
+          <p class="t-body s-pro__lead" data-i18n="pro.body">O PRO protege sua sequência uma vez por semana e libera tudo para quem leva o estudo a sério.</p>
+          <ul class="s-pro__list">
+            <li><span class="tick" aria-hidden="true"></span><span class="t-body" data-i18n="pro.l1">Proteção da sequência, 1 vez por semana</span></li>
+            <li><span class="tick" aria-hidden="true"></span><span class="t-body" data-i18n="pro.l2">Matérias e desafios ilimitados</span></li>
+            <li><span class="tick" aria-hidden="true"></span><span class="t-body" data-i18n="pro.l3">Desafios com até 50 pessoas</span></li>
+            <li><span class="tick" aria-hidden="true"></span><span class="t-body" data-i18n="pro.l4">Estatísticas avançadas e histórico completo de fotos</span></li>
+            <li><span class="tick" aria-hidden="true"></span><span class="t-body" data-i18n="pro.l5">Ranking global e selo PRO no perfil</span></li>
           </ul>
-          <p class="fine" data-i18n="pro.fine">O app é gratuito. O PRO é opcional, com teste grátis, e pode ser cancelado quando quiser.</p>
-        </div>
-        <div class="pro__visual" aria-hidden="true" data-speed="-0.18">
-          <div class="phone"><img src="/assets/app/07-repairable-2d.webp" alt="" loading="lazy" width="660" height="1434" /></div>
+          <p class="t-small s-pro__fine" data-i18n="pro.fine">O app é gratuito. O PRO é opcional, com teste grátis, e pode ser cancelado quando quiser.</p>
         </div>
       </div>
     </section>
 
-    <!-- Download -->
-    <section class="section cta" id="baixar">
-      <img class="mark" src="/assets/brand/mascot/acenando.svg" alt="" width="160" height="164" />
-      <h2 class="display display--md reveal">
-        <span data-i18n="cta.title1">Comece hoje.</span><br />
-        <em data-i18n="cta.title2">Amanhã já conta.</em>
-      </h2>
-      <p class="lead reveal" data-i18n="cta.body">O BrainGym já está na App Store. Grátis para baixar no iPhone.</p>
-      <div class="reveal">
-        <a class="store" href="https://apps.apple.com/app/id6834921239" target="_blank" rel="noopener" aria-label="Baixar na App Store" data-store>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.3-.88-2.32-3.52zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.68-.92 2.67.97.08 1.96-.49 2.56-1.22z"/></svg>
-          <span><small data-i18n="hero.store_small">Baixar na</small><strong>App Store</strong></span>
-        </a>
+    <!-- 5 · Start today (black). The book closes, sits on "HOJE." and waves. -->
+    <section class="s-end on-black" id="baixar" data-scene="end" aria-labelledby="end-title">
+      <div class="s-end__inner">
+        <div class="s-end__mascot mbox" data-mascot="end"></div>
+        <noscript><img class="s-end__mascot mbox" src="/assets/brand/mascot/acenando.svg" alt="" width="440" height="450" /></noscript>
+        <h2 class="s-end__title" id="end-title">
+          <span class="t-mega l1" data-tight data-i18n-html="cta.title1"><span class="w">Comece</span> <span class="w r">hoje.</span></span>
+          <span class="t-display l2" data-i18n="cta.title2">Amanhã já&nbsp;conta.</span>
+        </h2>
+        <div class="s-end__foot">
+          <p class="t-body" data-i18n="cta.body">O BrainGym já está na App Store. Grátis para baixar no iPhone.</p>
+          <div class="s-end__cta">
+            <span class="mask mask--pad"><a class="btn btn--lg" href="https://apps.apple.com/app/id6834921239" target="_blank" rel="noopener" data-store data-end-button data-i18n="cta.button">Baixar grátis no iPhone</a></span>
+            <span class="mask"><span class="t-small s-end__sub" data-i18n="cta.sub">Na App Store</span></span>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <a class="brand brand--small" href="/" aria-label="BrainGym">
-      <img src="/assets/brand/logo-light.png" alt="braingym" width="142" height="24" />
+  <footer class="footer on-black">
+    <a class="brand brand--sm" href="/" aria-label="BrainGym">
+      <img src="/assets/brand/logo-light.png" alt="braingym" width="142" height="24" decoding="async" />
     </a>
-    <nav class="footer__links">
-      <a href="/privacy" data-i18n="footer.privacy">Privacidade</a>
-      <a href="/terms" data-i18n="footer.terms">Termos de Uso</a>
-      <a href="mailto:orbitatech.adm@outlook.com" data-i18n="footer.contact">Contato</a>
+    <nav class="footer__links" aria-label="Links">
+      <a class="link" href="/privacy" data-i18n="footer.privacy">Privacidade</a>
+      <a class="link" href="/terms" data-i18n="footer.terms">Termos de Uso</a>
+      <a class="link" href="mailto:orbitatech.adm@outlook.com" data-i18n="footer.contact">Contato</a>
     </nav>
-    <p class="footer__meta"><span data-i18n="footer.made">Feito no Brasil</span> · <span id="year"></span></p>
+    <p class="footer__meta t-small"><span data-i18n="footer.made">Feito no Brasil</span> · <span id="year">2026</span></p>
   </footer>
-
-  <script src="/script.js?v=51" defer></script>
 </body>
 </html>
