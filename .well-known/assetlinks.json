@@ -1,0 +1,16 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.braingym.android",
+      "sha256_cert_fingerprints": [
+        "19:22:4F:4C:CB:51:A1:9A:37:47:D3:41:48:FC:4A:B8:05:B1:70:A3:FF:5A:83:7E:B6:6F:C6:7A:F5:69:D2:CE",
+        "75:50:E9:47:03:18:90:2F:40:FF:C3:BD:7D:FC:C4:C2:08:A8:0A:2D:F2:2B:2A:35:35:B7:21:B3:0B:60:EA:5B",
+        "EA:F2:82:5B:FD:53:8D:4A:08:75:AD:1A:2D:6A:58:63:48:65:A1:52:23:5E:BF:27:8A:AA:CC:57:DD:12:CA:EF"
+      ]
+    }
+  }
+]
