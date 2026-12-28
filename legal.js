@@ -1,4 +1,4 @@
-// BrainGym — páginas legais: alternância PT/EN e nav com estado de scroll.
+// BrainGym — páginas legais: alternância PT/EN (e ES, onde houver) e nav com estado de scroll.
 // Compartilha a chave `braingym.lang` com a landing, então o idioma escolhido
 // na home continua valendo aqui.
 
@@ -7,10 +7,12 @@
   const docs = document.querySelectorAll('[data-legal-doc]');
   const buttons = document.querySelectorAll('[data-legal-lang]');
 
-  const NAV_LABELS = {
-    pt: { '/': 'Início', '/privacy': 'Privacidade', '/terms': 'Termos de Uso' },
-    en: { '/': 'Home', '/privacy': 'Privacy', '/terms': 'Terms of Use' },
+  const LABELS = {
+    pt: { '/': 'Início', '/privacy': 'Privacidade', '/terms': 'Termos de Uso', '/delete-account': 'Excluir conta', contact: 'Contato' },
+    en: { '/': 'Home', '/privacy': 'Privacy', '/terms': 'Terms of Use', '/delete-account': 'Delete account', contact: 'Contact' },
+    es: { '/': 'Inicio', '/privacy': 'Privacidad', '/terms': 'Términos de uso', '/delete-account': 'Eliminar cuenta', contact: 'Contacto' },
   };
+  const available = [...docs].map((doc) => doc.dataset.legalDoc);
 
   function apply(lang) {
     docs.forEach((doc) => {
@@ -20,23 +22,33 @@
       btn.classList.toggle('is-active', btn.dataset.legalLang === lang);
     });
 
-    document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
+    document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
 
-    document.querySelectorAll('.nav__links a').forEach((a) => {
-      const label = NAV_LABELS[lang][a.getAttribute('href')];
+    document.querySelectorAll('.nav__links a, .footer__links a').forEach((a) => {
+      const href = a.getAttribute('href');
+      const label = LABELS[lang][href.startsWith('mailto:') ? 'contact' : href];
       if (label) a.textContent = label;
     });
-
-    try { localStorage.setItem(KEY, lang); } catch (_) {}
   }
 
   buttons.forEach((btn) => {
-    btn.addEventListener('click', () => apply(btn.dataset.legalLang));
+    btn.addEventListener('click', () => {
+      const lang = btn.dataset.legalLang;
+      apply(lang);
+      // The home page has no Spanish, so that choice stays here.
+      if (lang !== 'es') { try { localStorage.setItem(KEY, lang); } catch (_) {} }
+    });
   });
 
   let saved = null;
   try { saved = localStorage.getItem(KEY); } catch (_) {}
-  apply(saved === 'en' ? 'en' : 'pt');
+  // A link can ask for a language (?lang=en); a page people reach from a store
+  // (data-legal-auto) follows the browser until someone chooses.
+  const asked = new URLSearchParams(location.search).get('lang');
+  const browser = 'legalAuto' in document.documentElement.dataset
+    ? (navigator.languages || []).map((l) => l.slice(0, 2)).find((l) => available.includes(l)) || 'en'
+    : null;
+  apply([asked, saved, browser].find((l) => available.includes(l)) || 'pt');
 
   const nav = document.querySelector('[data-nav]');
   if (nav) {
